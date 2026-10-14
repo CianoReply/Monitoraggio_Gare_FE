@@ -47,3 +47,5 @@ Punti in cui la specifica (`HANDOFF.md`) è ambigua o in conflitto con il protot
 | D41 | Footer "revisionato da" a parità di data | `reviewed_at` è una data senza ora: con più revisioni nello stesso giorno vince la prima trovata | Stesso ordinamento del prototipo (`revd.sort` sulla data). Se il backend fornirà data e ora, l'ordinamento sarà esatto |
 | D42 | Link esterni (TED, piattaforma dell'ente) | Testo nascosto per i lettori di schermo "(si apre in una nuova scheda)" e `rel="noopener noreferrer"` | Accessibilità e sicurezza, senza cambiare l'aspetto |
 | D43 | Correzione di un campo | Invio salva, Esc annulla; il focus va all'input all'apertura e torna a "Correggi" alla chiusura | Uso da tastiera (§11) |
+| D44 | Ricerca in attesa di risposta | Intestazione visibile subito; il conteggio e le card compaiono all'arrivo dei risultati. Durante le ricerche successive restano i risultati precedenti finché arrivano i nuovi | Il prototipo filtra in locale e non ha uno stato di caricamento per la ricerca; così si evitano sfarfallii digitando |
+| D45 | Ordine dei risultati | Quello delle gare nell'API (fixture t01…t13) | Prototipo (`all.filter`) |
