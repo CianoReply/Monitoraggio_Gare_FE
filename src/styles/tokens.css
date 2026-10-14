@@ -1,0 +1,62 @@
+/*
+ * Design token — HANDOFF.md §4. Valori copiati dal blocco <style> del prototipo.
+ * --primary è un SEGNAPOSTO: sostituire #1F4FD1 con l'esadecimale ufficiale del Blu Reply.
+ */
+:root {
+  /* Colori base */
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --surface-muted: #F2F2EE;
+  --surface-sunken: #EFEFEA;
+  --text: #17181A;
+  --text-2: #6B7280;
+  --text-3: #4B5563;
+  --border: #EAEAE4;
+  --border-strong: #E2E2DC;
+  --border-hover: #D9D9D2;
+  --header-border: #ECECE7;
+
+  /* Primario (segnaposto) */
+  --primary: #1F4FD1;
+  --primary-soft: color-mix(in srgb, var(--primary) 10%, white);
+
+  /* Stati: sempre fondo + testo, mai solo colore */
+  --green-bg: #E6F2EA;
+  --green-fg: #1C6640;
+  --amber-bg: #FBF0DA;
+  --amber-fg: #875000;
+  --red-bg: #FBE8E5;
+  --red-fg: #A3241A;
+  --gray-bg: #F0F1F3;
+  --gray-fg: #4B5563;
+  --blue-bg: var(--primary-soft);
+  --blue-fg: var(--primary);
+
+  /* Tipografia */
+  --font-ui: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  --font-data: 'Ubuntu', 'Segoe UI', system-ui, sans-serif;
+
+  /* Forme */
+  --radius-card: 20px;
+  --radius-lane: 24px;
+  --radius-field: 16px;
+  --radius-btn: 14px;
+  --radius-pill: 999px;
+
+  /* Ombre */
+  --shadow-card: 0 1px 2px rgba(23, 24, 26, .03);
+  --shadow-card-hover: 0 10px 28px -16px rgba(23, 24, 26, .22);
+
+  /* Layout */
+  --container: 1280px;
+  --gutter: 32px;
+
+  /* Movimento */
+  --ease-out-soft: cubic-bezier(.2, .7, .2, 1);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 16px;
+  }
+}

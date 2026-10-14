@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Monitoraggio Gare IT</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&amp;family=Ubuntu:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAFAF8}
+a{color:var(--primary)}a:hover{color:#17181A}
+.app{min-height:100vh;background:#FAFAF8;color:#17181A;font-family:'Nunito',ui-rounded,'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+.app button{font-family:inherit;color:inherit}
+.mono{font-family:'Ubuntu','Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:20;background:#FAFAF8;border-bottom:1px solid #ECECE7}
+.hdr-row{display:flex;align-items:center;gap:20px 32px;min-height:76px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 240px;min-width:0}
+.brand-mark{width:36px;height:36px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none}
+.brand-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.brand-name{font-weight:800;font-size:16px;letter-spacing:-.005em}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#5F6670;white-space:nowrap}
+.status .dot{width:7px;height:7px;border-radius:50%;background:#2E8B57;box-shadow:0 0 0 3px #E3F1E8;transition:background-color 240ms ease-out,box-shadow 240ms ease-out}
+.status.st-err{color:#A8261B}.status.st-err .dot{background:#C4321F;box-shadow:0 0 0 3px #FBE3DF;border-radius:1px}
+.status.st-load .dot{background:#C98A12;box-shadow:0 0 0 3px #FBF0D9;animation:pulse 1.2s ease-in-out infinite}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:540px;background:#EFEFEA;border-radius:999px;padding:4px}
+.tab-ind{position:absolute;top:4px;left:4px;width:calc((100% - 8px) / 3);height:calc(100% - 8px);background:#fff;border-radius:999px;box-shadow:0 1px 2px rgba(23,24,26,.07),0 0 0 1px rgba(23,24,26,.04);transition:transform 230ms cubic-bezier(.2,.7,.2,1)}
+.tab{position:relative;z-index:1;border:0;background:transparent;height:42px;border-radius:999px;font-weight:700;font-size:14px;color:#5B616B;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:color 220ms ease-out;white-space:nowrap;padding:0 10px}
+.tab:hover{color:#17181A}
+.tab[aria-current=page]{color:var(--primary)}
+.tab-n{font-size:12px;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:rgba(23,24,26,.06);display:inline-grid;place-items:center;color:#4B5563;font-weight:500}
+.tab[aria-current=page] .tab-n{background:color-mix(in srgb,var(--primary) 12%,white);color:var(--primary)}
+.hdr-right{display:flex;justify-content:flex-end;flex:1 1 260px}
+.search{position:relative;width:100%;max-width:320px}
+.search svg.s-ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#8A8F98;pointer-events:none}
+.search input{width:100%;height:44px;border:1px solid #E2E2DC;border-radius:999px;background:#fff;padding:0 44px 0 42px;font:inherit;font-size:14px;color:#17181A;transition:border-color 180ms ease-out,box-shadow 180ms ease-out}
+.search input::placeholder{color:#8A8F98}
+.search input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 14%,transparent)}
+.search input::-webkit-search-cancel-button{display:none}
+.search-x{position:absolute;right:4px;top:4px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:#6B7280}
+.search-x:hover{background:#F2F2EE}
+
+/* Page */
+.page{padding-top:40px;padding-bottom:96px}
+.sec{animation:secIn 260ms ease-out backwards}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.eyebrow{margin:0 0 6px;font-size:13px;color:#6B7280}
+.title{margin:0;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.015em}
+.sub{margin:6px 0 0;color:#6B7280;font-size:15px}
+.digest{margin:0 0 22px;font-size:22px;line-height:1.55;font-weight:600;color:#3A3F47;max-width:860px;text-wrap:pretty}
+.dg{display:inline-flex;align-items:baseline;gap:6px;border:0;background:transparent;padding:0 2px;font:inherit;font-weight:800;color:#17181A;cursor:pointer;border-bottom:2px solid #E4E4DE;border-radius:0;transition:border-color 200ms ease-out}
+.dg:hover{border-color:#17181A}
+.dg .mono{font-weight:500}
+.dg-rel{border-bottom-color:color-mix(in srgb,var(--primary) 35%,white)}
+.dg-urg{color:#A8261B;border-bottom-color:#F2C6BF}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{height:40px;padding:0 16px;border-radius:999px;border:1px solid #E2E2DC;background:#fff;font-weight:700;font-size:14px;color:#3A3F47;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background-color 200ms ease-out,border-color 200ms ease-out,color 200ms ease-out}
+.chip:hover{border-color:#C9C9C2}
+.chip[aria-pressed=true]{background:#17181A;border-color:#17181A;color:#fff}
+.chip .mono{font-size:12px;color:#8A8F98;font-weight:400}
+.chip[aria-pressed=true] .mono{color:#C9CBD0}
+
+/* Badges & shapes (stato mai solo col colore: etichetta + forma) */
+.badge{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;transition:background-color 260ms ease-out,color 260ms ease-out}
+.badge::before,.shape::before,.ev::before{content:"";flex:none;display:inline-block}
+.b-green{background:#E6F2EA;color:#1C6640}
+.b-amber{background:#FBF0DA;color:#875000}
+.b-red{background:#FBE8E5;color:#A3241A}
+.b-gray{background:#F0F1F3;color:#4B5563}
+.b-blue{background:color-mix(in srgb,var(--primary) 10%,white);color:var(--primary)}
+.i-ok::before{width:8px;height:8px;border-radius:50%;background:currentColor}
+.i-pending::before{width:9px;height:9px;border-radius:50%;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.i-none::before{width:9px;height:9px;border-radius:50%;border:1.5px dashed currentColor}
+.i-warn::before{width:10px;height:9px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.i-clock::before{width:7px;height:7px;background:currentColor;transform:rotate(45deg);border-radius:1px}
+.i-cal::before{width:9px;height:2px;background:currentColor;border-radius:2px}
+.i-x::before{width:9px;height:9px;background:currentColor;clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
+
+/* TenderCard */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:20px}
+.card{background:#fff;border:1px solid #EAEAE4;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(23,24,26,.03);transition:transform 220ms ease-out,box-shadow 220ms ease-out,border-color 220ms ease-out;animation:cardIn 320ms cubic-bezier(.2,.7,.2,1) backwards}
+.card:hover{transform:translateY(-2px);border-color:#D9D9D2;box-shadow:0 10px 28px -16px rgba(23,24,26,.22)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.score{display:inline-flex;align-items:center;gap:8px}
+.pips{display:inline-flex;gap:3px;align-items:flex-end}
+.pip{width:5px;height:14px;border-radius:3px;background:#E6E6E0}
+.pip.on{background:#2B2F36}
+.score-n{font-size:12px;color:#4B5563}
+.card-body{display:flex;flex-direction:column;gap:6px}
+.card-title{margin:0;font-size:17px;line-height:1.38;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:47px;text-wrap:pretty}
+.buyer{margin:0;font-size:13px;color:#6B7280;display:flex;align-items:center;gap:6px}
+.buyer svg{flex:none}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding-top:14px;border-top:1px solid #F0F0EB}
+.facts dt{font-size:12px;color:#6B7280}
+.facts dd{margin:2px 0 0;font-size:15px;font-weight:500}
+.card-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.where{font-size:12px;color:#6B7280}
+.added{font-size:12px;color:#6B7280}
+.card-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.btn{height:44px;padding:0 18px;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background-color 200ms ease-out,border-color 200ms ease-out,color 200ms ease-out}
+.btn-primary{background:var(--primary);color:#fff !important}
+.btn-primary:hover{background:color-mix(in srgb,var(--primary) 86%,black)}
+.btn-ghost{background:#fff;border-color:#E2E2DC;color:#2B2F36}
+.btn-ghost:hover{border-color:#C6C6BF}
+.btn-ghost[aria-pressed=true]{background:#FBF0DA;border-color:#F0D6A2;color:#875000}
+.btn-quiet{background:transparent;color:#4B5563;padding:0 12px}
+.btn-quiet:hover{background:#F2F2EE;color:#17181A}
+
+/* Watchlist pipeline */
+.view-toggle{display:inline-flex;background:#EFEFEA;border-radius:14px;padding:4px;gap:2px}
+.view-toggle button{height:38px;padding:0 14px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:13px;color:#5B616B;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background-color 200ms ease-out,color 200ms ease-out}
+.view-toggle button[aria-pressed=true]{background:#fff;color:#17181A;box-shadow:0 1px 2px rgba(23,24,26,.08)}
+.pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px;align-items:start}
+.lane{background:#F2F2EE;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.lane-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:6px 8px 4px}
+.lane-t{margin:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px}
+.lane-d{margin:2px 0 0;font-size:12px;color:#6B7280}
+.lane-n{font-size:13px;min-width:28px;height:28px;border-radius:999px;background:#fff;display:grid;place-items:center;color:#2B2F36}
+.shape{display:inline-flex}
+.c-red{color:#B42318}.c-amber{color:#9A5B00}.c-blue{color:var(--primary)}.c-gray{color:#6B7280}
+.lane-empty{margin:0;padding:22px 12px;text-align:center;font-size:13px;color:#6B7280;border:1px dashed #DCDCD5;border-radius:16px}
+.card-w{padding:18px;gap:14px}
+.card-w .card-title{font-size:16px;min-height:44px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:#F4F4F0;border-radius:12px;padding:3px}
+.seg button{height:38px;border:0;border-radius:9px;background:transparent;font-size:12px;font-weight:700;color:#5B616B;cursor:pointer;padding:0 4px;transition:background-color 220ms ease-out,color 220ms ease-out}
+.seg button:hover{color:#17181A}
+.seg .sg-deep[aria-pressed=true]{background:color-mix(in srgb,var(--primary) 12%,white);color:var(--primary)}
+.seg .sg-cand[aria-pressed=true]{background:#E6F2EA;color:#1C6640}
+.seg .sg-disc[aria-pressed=true]{background:#E4E5E8;color:#2B2F36}
+.seg-l{font-size:12px;color:#6B7280;margin:0 0 -8px}
+
+/* Calendar */
+.cal{background:#fff;border:1px solid #EAEAE4;border-radius:24px;padding:22px;animation:cardIn 300ms ease-out backwards}
+.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.cal-nav{display:flex;align-items:center;gap:6px}
+.cal-title{margin:0 8px;font-size:20px;font-weight:800;min-width:160px}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid #E2E2DC;background:#fff;display:grid;place-items:center;cursor:pointer;color:#2B2F36;transition:border-color 200ms ease-out,background-color 200ms ease-out}
+.icon-btn:hover{border-color:#C6C6BF}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#4B5563}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.cal-dow span{font-size:12px;color:#6B7280;font-weight:700;padding:0 8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-day{min-height:112px;border-radius:14px;background:#FAFAF8;padding:8px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.cal-day.out{background:transparent}
+.cal-day.out .cal-n{color:#B9BCC2}
+.cal-day.today{box-shadow:inset 0 0 0 1.5px var(--primary)}
+.cal-day.today .cal-n{color:var(--primary);font-weight:500}
+.cal-n{font-size:12px;color:#4B5563}
+.ev{border:0;border-radius:10px;padding:6px 8px;text-align:left;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:baseline;width:100%;transition:filter 180ms ease-out;font-family:inherit}
+.ev:hover{filter:brightness(.97)}
+.ev::before{grid-row:1;align-self:center}
+.ev-red{background:#FBE8E5;color:#8F1F15}
+.ev-amber{background:#FBF0DA;color:#744300}
+.ev-gray{background:#EFF0F2;color:#3A3F47}
+.ev-t{font-size:12px;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ev-m{grid-column:2;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-h{grid-column:2;font-size:11px;opacity:.85}
+.wk{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.wk-t{margin:0 0 2px;font-size:13px;font-weight:800;color:#4B5563;text-transform:uppercase;letter-spacing:.04em}
+.wk-row{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:12px 16px;border:1px solid #EDEDE8;border-radius:16px;background:#fff;cursor:pointer;flex-wrap:wrap;transition:border-color 200ms ease-out,box-shadow 200ms ease-out}
+.wk-row:hover{border-color:#D6D6CF;box-shadow:0 6px 18px -12px rgba(23,24,26,.25)}
+.wk-date{display:flex;flex-direction:column;align-items:center;width:44px;flex:none}
+.wk-d{font-size:20px;font-weight:500;line-height:1.1}
+.wk-dow{font-size:11px;color:#6B7280;text-transform:uppercase}
+.wk-main{display:flex;flex-direction:column;flex:1 1 280px;min-width:0}
+.wk-title{font-weight:700;font-size:15px}
+.wk-buyer{font-size:13px;color:#6B7280}
+.wk-time{font-size:13px;color:#4B5563}
+
+/* History */
+.hfilters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:12px;margin-bottom:24px;align-items:end}
+.hf{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4B5563}
+.hf select{height:44px;border-radius:12px;border:1px solid #E2E2DC;background:#fff;padding:0 10px;font:inherit;font-size:14px;font-weight:600;color:#17181A;cursor:pointer}
+.hf select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 14%,transparent)}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.hrow{background:#fff;border:1px solid #EAEAE4;border-radius:20px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;animation:cardIn 320ms cubic-bezier(.2,.7,.2,1) backwards;transition:border-color 220ms ease-out,box-shadow 220ms ease-out}
+.hrow:hover{border-color:#D9D9D2;box-shadow:0 10px 28px -18px rgba(23,24,26,.22)}
+.hrow-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hrow-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#6B7280}
+.hrow-title{margin:0;font-size:17px;font-weight:700;line-height:1.38}
+.reason{margin:4px 0 0;font-size:15px;color:#2B2F36;max-width:760px}
+.reason-none{color:#8A8F98;font-style:italic}
+.hrow-act{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.tl{grid-column:1 / -1;list-style:none;margin:4px 0 0;padding:18px 4px 2px;border-top:1px solid #F0F0EB;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px;animation:secIn 240ms ease-out backwards}
+.tl-step{display:flex;gap:10px;position:relative}
+.tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid #C9CBD0;background:#fff;flex:none;margin-top:5px}
+.tl-step.done .tl-dot{background:#2B2F36;border-color:#2B2F36}
+.tl-step.final .tl-dot{background:var(--primary);border-color:var(--primary);border-radius:3px}
+.tl-step.skip .tl-l{color:#8A8F98}
+.tl-l{margin:0;font-weight:700;font-size:14px}
+.tl-m{margin:2px 0 0;font-size:12px;color:#6B7280}
+
+/* States */
+.state{background:#fff;border:1px dashed #DCDCD5;border-radius:24px;padding:56px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;animation:secIn 260ms ease-out backwards}
+.state-ico{width:52px;height:52px;border-radius:16px;background:#F2F2EE;display:grid;place-items:center;color:#4B5563;margin-bottom:6px}
+.state-err{border-style:solid;border-color:#F2D1CB;background:#FFFBFA}
+.state-err .state-ico{background:#FBE8E5;color:#A3241A}
+.state-t{margin:0;font-size:20px;font-weight:800}
+.state-d{margin:0;color:#6B7280;max-width:520px}
+.state .btn{margin-top:10px}
+.skel{background:linear-gradient(90deg,#EFEFEA 0%,#F7F7F3 50%,#EFEFEA 100%);background-size:200% 100%;animation:shimmer 1.4s ease-in-out infinite;border-radius:8px}
+.skel-card{background:#fff;border:1px solid #EFEFEA;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+
+/* Detail panel */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(23,24,26,.26);border:0;padding:0;cursor:pointer;animation:fadeIn 220ms ease-out}
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(800px,94vw);background:#FAFAF8;overflow-y:auto;border-radius:24px 0 0 24px;box-shadow:-30px 0 60px -36px rgba(23,24,26,.45);animation:panelIn 300ms cubic-bezier(.2,.7,.2,1)}
+.p-head{background:#fff;padding:24px 36px 22px;border-bottom:1px solid #EEEEE9;display:flex;flex-direction:column;gap:12px}
+.p-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.p-buyer{margin:0;font-size:14px;font-weight:700;color:#4B5563;display:flex;align-items:center;gap:7px}
+.p-title{margin:0;font-size:25px;line-height:1.28;font-weight:800;letter-spacing:-.01em;text-wrap:pretty}
+.p-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:#4B5563}
+.p-meta .mono{color:#2B2F36}
+.ext{display:inline-flex;align-items:center;gap:5px;font-weight:700;text-decoration:none}
+.ext:hover{text-decoration:underline}
+.p-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.menu-wrap{position:relative}
+.menu{position:absolute;top:calc(100% + 8px);left:0;z-index:5;background:#fff;border:1px solid #E4E4DE;border-radius:18px;box-shadow:0 18px 40px -18px rgba(23,24,26,.3);padding:6px;width:300px;display:flex;flex-direction:column;gap:2px;animation:popIn 180ms ease-out}
+.menu-i{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border:0;background:transparent;border-radius:12px;cursor:pointer;text-align:left}
+.menu-i:hover,.menu-i[aria-pressed=true]{background:#F4F4F0}
+.menu-d{font-size:12px;color:#6B7280}
+.p-dec{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#4B5563}
+.p-body{padding:8px 36px 8px}
+.p-sec{padding:22px 0 6px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-h h3{margin:0;font-size:20px;font-weight:800}
+.sec-c{font-size:12px;color:#6B7280}
+.summary{margin:0;font-size:18px;line-height:1.7;color:#17181A;background:#fff;border:1px solid #EAEAE4;border-radius:20px;padding:22px 24px;text-wrap:pretty}
+.summary-empty{font-size:15px;color:#4B5563;border-style:dashed}
+.vf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.vf{background:#fff;border:1px solid #EAEAE4;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:border-color 260ms ease-out}
+.vf-todo{border-color:#F0DDB4}
+.vf-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vf-l{font-size:12px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.03em}
+.vf-v{margin:0;font-size:15px;font-weight:600;line-height:1.45}
+.vf-v.mono{font-weight:500}
+.vf-src{margin:0;font-size:12px;color:#4B5563;display:flex;align-items:center;gap:5px}
+.vf-rev{margin:0;font-size:12px;color:#1C6640}
+.vf-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.btn-s{height:36px;padding:0 12px;border-radius:10px;border:1px solid #E2E2DC;background:#fff;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#2B2F36;transition:background-color 200ms ease-out,border-color 200ms ease-out}
+.btn-s:hover{border-color:#C6C6BF}
+.btn-s-ok{background:#E6F2EA;border-color:#CBE3D3;color:#1C6640}
+.btn-s-ok:hover{background:#D9ECDF;border-color:#B7D8C2}
+.btn-s-primary{background:var(--primary);border-color:var(--primary);color:#fff !important}
+.vf-in{width:100%;height:42px;border:1px solid var(--primary);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 12%,transparent)}
+.vf-in:focus{outline:none}
+.vf-edit{display:flex;flex-direction:column;gap:8px}
+.vf-ea{display:flex;gap:6px}
+.docs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.doc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #EAEAE4;border-radius:14px;padding:12px 16px}
+.doc-n{flex:1 1 220px;font-size:14px;min-width:0}
+.ted-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px}
+.ted-f{background:#fff;border:1px solid #EAEAE4;border-radius:16px;padding:16px}
+.ted-f p{margin:0}
+.p-foot{margin:22px 36px 36px;padding:14px 16px;border-radius:14px;background:#F2F2EE;font-size:13px;color:#4B5563;display:flex;align-items:center;gap:10px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#17181A;color:#fff;border-radius:14px;padding:12px 18px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 14px 30px -14px rgba(23,24,26,.5);animation:toastIn 240ms cubic-bezier(.2,.7,.2,1)}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes secIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes panelIn{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+@media (max-width:1180px){
+  .tabs{order:3;width:100%}
+  .hdr-right{flex:1 1 200px}
+}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .p-head,.p-body{padding-left:20px;padding-right:20px}
+  .p-foot{margin-left:20px;margin-right:20px}
+  .title{font-size:26px}
+  .digest{font-size:19px}
+  .tab{font-size:13px;gap:4px}
+  .tab-n{display:none}
+  .cal-day{min-height:76px;padding:5px}
+  .ev-m,.ev-h{display:none}
+  .hrow{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce){
+  .app *,.app *::before,.app *::after{animation-duration:1ms !important;animation-iteration-count:1 !important;animation-delay:0ms !important;transition-duration:1ms !important}
+  .card:hover,.hrow:hover{transform:none}
+}
+</style>
+</helmet>
+
+<div class="app" style="--primary: {{primary}}">
+
+<!-- AppHeader: brand + MonitoringStatusBar, tab principali, GlobalSearch -->
+<header class="hdr" data-component="AppHeader">
+  <div class="wrap hdr-row">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.6"></circle><path d="M12 4a8 8 0 1 0 8 8"></path><path d="M12 8a4 4 0 1 0 4 4"></path></svg></span>
+      <span class="brand-txt">
+        <span class="brand-name">Monitoraggio Gare IT</span>
+        <span class="status {{status.cls}}" data-component="MonitoringStatusBar" role="status"><span class="dot" aria-hidden="true"></span><span>{{status.label}}</span></span>
+      </span>
+    </div>
+    <nav class="tabs" aria-label="Sezioni principali">
+      <span class="tab-ind" style="transform: translateX({{tabX}}%)" aria-hidden="true"></span>
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+        <button class="tab" aria-current="{{tb.current}}" onClick="{{tb.go}}">{{tb.label}}<span class="tab-n mono">{{tb.n}}</span></button>
+      </sc-for>
+    </nav>
+    <div class="hdr-right">
+      <div class="search" data-component="GlobalSearch" role="search">
+        <label class="sr" for="global-search">Cerca gare</label>
+        <svg class="s-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="global-search" type="search" placeholder="Cerca gara, ente, CPV o n. TED" autocomplete="off" value="{{query}}" onChange="{{onSearch}}">
+        <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+          <button class="search-x" aria-label="Cancella ricerca" onClick="{{clearSearch}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap page">
+
+<!-- ============ RICERCA ============ -->
+<sc-if value="{{searching}}" hint-placeholder-val="{{ false }}">
+  <section class="sec" data-component="SearchResults" aria-live="polite">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Ricerca in Oggi, In osservazione e Storico decisioni</p>
+        <h1 class="title">Risultati per “{{query}}”</h1>
+        <p class="sub mono">{{search.countLabel}}</p>
+      </div>
+      <button class="btn btn-ghost" onClick="{{clearSearch}}">Chiudi ricerca</button>
+    </header>
+    <sc-if value="{{search.has}}" hint-placeholder-val="{{ true }}">
+      <div class="grid" data-component="TenderGrid">
+        <sc-for list="{{search.items}}" as="t" hint-placeholder-count="3">
+          <article class="card" data-component="TenderCard" style="animation-delay: {{t.delay}}ms">
+            <div class="card-top">
+              <span class="badge {{t.urgCls}}">{{t.dlLabel}}</span>
+              <span class="score" role="img" aria-label="Rilevanza {{t.relevance_score}} su 5"><span class="pips"><sc-for list="{{t.pips}}" as="p"><span class="pip {{p.cls}}"></span></sc-for></span><span class="score-n mono">{{t.relevance_score}}/5</span></span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">{{t.title}}</h3>
+              <p class="buyer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"></path></svg>{{t.buyer_name}}</p>
+            </div>
+            <dl class="facts">
+              <div><dt>Importo stimato</dt><dd class="mono">{{t.valueFmt}}</dd></div>
+              <div><dt>Scadenza offerte</dt><dd class="mono">{{t.dlFmt}}</dd></div>
+            </dl>
+            <div class="card-status"><span class="badge {{t.repCls}}">{{t.repLabel}}</span><span class="where">{{t.where}}</span></div>
+            <div class="card-foot">
+              <button class="btn btn-primary" onClick="{{t.open}}">Apri dettaglio</button>
+              <button class="btn btn-ghost" aria-pressed="{{t.watchedStr}}" onClick="{{t.toggleWatch}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>{{t.watchLabel}}</button>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{search.none}}" hint-placeholder-val="{{ false }}">
+      <div class="state">
+        <span class="state-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8.5 11h5"></path></svg></span>
+        <p class="state-t">{{search.noneMsg}}</p>
+        <p class="state-d">Puoi cercare per parole del titolo, nome dell’ente, codice CPV (es. 72200000) o numero di pubblicazione TED.</p>
+        <button class="btn btn-ghost" onClick="{{clearSearch}}">Torna alla sezione</button>
+      </div>
+    </sc-if>
+  </section>
+</sc-if>
+
+<!-- ============ OGGI ============ -->
+<sc-if value="{{showOggi}}" hint-placeholder-val="{{ true }}">
+  <section class="sec" data-component="DailyDigest">
+    <header class="page-head" data-component="DailyDigestHeader">
+      <div>
+        <p class="eyebrow mono">{{todayLong}}</p>
+        <h1 class="title">Resoconto di oggi</h1>
+        <p class="sub">Nuove gare TED pubblicate oggi con ambito IT</p>
+      </div>
+    </header>
+
+    <sc-if value="{{oggi.ready}}" hint-placeholder-val="{{ true }}">
+      <p class="digest">Oggi sono uscite <button class="dg" onClick="{{oggi.fAll}}"><span class="mono">{{oggi.n}}</span> nuove gare</button>, di cui <button class="dg dg-rel" onClick="{{oggi.fRel}}"><span class="mono">{{oggi.nRel}}</span> rilevanti</button> e <button class="dg dg-urg" onClick="{{oggi.fUrg}}"><span class="mono">{{oggi.nUrg}}</span> in scadenza entro 7 giorni</button>.</p>
+      <div class="chips" role="group" aria-label="Filtri rapidi">
+        <sc-for list="{{oggi.chips}}" as="c" hint-placeholder-count="5">
+          <button class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}<span class="mono">{{c.n}}</span></button>
+        </sc-for>
+      </div>
+      <sc-if value="{{oggi.has}}" hint-placeholder-val="{{ true }}">
+        <div class="grid" data-component="TenderGrid">
+          <sc-for list="{{oggi.items}}" as="t" hint-placeholder-count="6">
+            <article class="card" data-component="TenderCard" style="animation-delay: {{t.delay}}ms">
+              <div class="card-top">
+                <span class="badge {{t.urgCls}}">{{t.dlLabel}}</span>
+                <span class="score" role="img" aria-label="Rilevanza {{t.relevance_score}} su 5"><span class="pips"><sc-for list="{{t.pips}}" as="p"><span class="pip {{p.cls}}"></span></sc-for></span><span class="score-n mono">{{t.relevance_score}}/5</span></span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">{{t.title}}</h3>
+                <p class="buyer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"></path></svg>{{t.buyer_name}}</p>
+              </div>
+              <dl class="facts">
+                <div><dt>Importo stimato</dt><dd class="mono">{{t.valueFmt}}</dd></div>
+                <div><dt>Scadenza offerte</dt><dd class="mono">{{t.dlFmt}}</dd></div>
+              </dl>
+              <div class="card-status"><span class="badge {{t.repCls}}">{{t.repLabel}}</span></div>
+              <div class="card-foot">
+                <button class="btn btn-primary" onClick="{{t.open}}">Apri dettaglio</button>
+                <button class="btn btn-ghost" aria-pressed="{{t.watchedStr}}" onClick="{{t.toggleWatch}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>{{t.watchLabel}}</button>
+              </div>
+            </article>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{oggi.filterEmpty}}" hint-placeholder-val="{{ false }}">
+        <div class="state">
+          <p class="state-t">Nessuna gara corrisponde a questo filtro</p>
+          <p class="state-d">Tra le gare di oggi nessuna rientra in “{{oggi.filterLabel}}”.</p>
+          <button class="btn btn-ghost" onClick="{{oggi.fAll}}">Mostra tutte</button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{oggi.loading}}" hint-placeholder-val="{{ false }}">
+      <div aria-busy="true" aria-label="Caricamento del resoconto">
+        <div class="skel" style="height: 30px; width: min(640px, 100%); margin-bottom: 26px"></div>
+        <div style="display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap">
+          <div class="skel" style="height: 40px; width: 84px; border-radius: 999px"></div>
+          <div class="skel" style="height: 40px; width: 112px; border-radius: 999px"></div>
+          <div class="skel" style="height: 40px; width: 120px; border-radius: 999px"></div>
+          <div class="skel" style="height: 40px; width: 116px; border-radius: 999px"></div>
+        </div>
+        <div class="grid">
+          <sc-for list="{{skel}}" as="k" hint-placeholder-count="6">
+            <div class="skel-card">
+              <div style="display: flex; justify-content: space-between"><div class="skel" style="height: 26px; width: 130px; border-radius: 999px"></div><div class="skel" style="height: 14px; width: 60px"></div></div>
+              <div class="skel" style="height: 18px; width: 92%"></div>
+              <div class="skel" style="height: 18px; width: 70%"></div>
+              <div class="skel" style="height: 13px; width: 45%"></div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 14px"><div class="skel" style="height: 34px"></div><div class="skel" style="height: 34px"></div></div>
+              <div style="display: flex; gap: 8px"><div class="skel" style="height: 44px; width: 140px; border-radius: 14px"></div><div class="skel" style="height: 44px; width: 150px; border-radius: 14px"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{oggi.empty}}" hint-placeholder-val="{{ false }}">
+      <div class="state">
+        <span class="state-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"></path></svg></span>
+        <p class="state-t">Nessuna nuova gara pubblicata oggi.</p>
+        <p class="state-d">Il prossimo monitoraggio è previsto alle <span class="mono">06:00</span>. Nel frattempo puoi seguire le gare già in osservazione.</p>
+        <button class="btn btn-ghost" onClick="{{goWatch}}">Vai a In osservazione</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{oggi.error}}" hint-placeholder-val="{{ false }}">
+      <div class="state state-err" role="alert">
+        <span class="state-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></span>
+        <p class="state-t">Monitoraggio fallito alle <span class="mono">06:00</span>.</p>
+        <p class="state-d">Non è stato possibile scaricare le nuove pubblicazioni da TED. Le gare in osservazione e lo storico restano disponibili.</p>
+        <button class="btn btn-primary" onClick="{{retry}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>Riprova</button>
+      </div>
+    </sc-if>
+  </section>
+</sc-if>
+
+<!-- ============ IN OSSERVAZIONE ============ -->
+<sc-if value="{{showWatch}}" hint-placeholder-val="{{ false }}">
+  <section class="sec" data-component="Watchlist">
+    <header class="page-head">
+      <div>
+        <h1 class="title">Gare in osservazione</h1>
+        <p class="sub">Opportunità seguite dal team</p>
+      </div>
+      <div class="view-toggle" role="group" aria-label="Vista">
+        <button aria-pressed="{{w.isPipe}}" onClick="{{w.toPipe}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"></rect><rect x="10" y="4" width="5" height="11" rx="1.5"></rect><rect x="17" y="4" width="4" height="7" rx="1.5"></rect></svg>Pipeline</button>
+        <button aria-pressed="{{w.isCal}}" onClick="{{w.toCal}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Calendario scadenze</button>
+      </div>
+    </header>
+
+    <sc-if value="{{w.readyPipe}}" hint-placeholder-val="{{ true }}">
+      <div class="chips" role="group" aria-label="Filtri rapidi">
+        <sc-for list="{{w.chips}}" as="c" hint-placeholder-count="5">
+          <button class="chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}<span class="mono">{{c.n}}</span></button>
+        </sc-for>
+      </div>
+      <div class="pipeline" data-component="WatchlistSection">
+        <sc-for list="{{w.lanes}}" as="lane" hint-placeholder-count="3">
+          <section class="lane" aria-label="{{lane.title}}">
+            <header class="lane-h">
+              <div>
+                <h2 class="lane-t"><span class="shape {{lane.mark}}" aria-hidden="true"></span>{{lane.title}}</h2>
+                <p class="lane-d">{{lane.desc}}</p>
+              </div>
+              <span class="lane-n mono" aria-label="{{lane.n}} gare">{{lane.n}}</span>
+            </header>
+            <sc-for list="{{lane.items}}" as="t" hint-placeholder-count="2">
+              <article class="card card-w" data-component="TenderCard" data-variant="watchlist" style="animation-delay: {{t.delay}}ms">
+                <div class="card-top">
+                  <span class="badge {{t.urgCls}}">{{t.dlLabel}}</span>
+                  <span class="score" role="img" aria-label="Rilevanza {{t.relevance_score}} su 5"><span class="pips"><sc-for list="{{t.pips}}" as="p"><span class="pip {{p.cls}}"></span></sc-for></span><span class="score-n mono">{{t.relevance_score}}/5</span></span>
+                </div>
+                <div class="card-body">
+                  <h3 class="card-title">{{t.title}}</h3>
+                  <p class="buyer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"></path></svg>{{t.buyer_name}}</p>
+                </div>
+                <dl class="facts">
+                  <div><dt>Importo stimato</dt><dd class="mono">{{t.valueFmt}}</dd></div>
+                  <div><dt>Scadenza offerte</dt><dd class="mono">{{t.dlFmt}}</dd></div>
+                </dl>
+                <div class="card-status"><span class="badge {{t.repCls}}">{{t.repLabel}}</span><span class="added">In osservazione dal <span class="mono">{{t.addedFmt}}</span></span></div>
+                <p class="seg-l">Contrassegna come</p>
+                <div class="seg" role="group" aria-label="Contrassegna gara">
+                  <button class="sg-deep" aria-pressed="{{t.isDeep}}" onClick="{{t.markDeep}}">Da approfondire</button>
+                  <button class="sg-cand" aria-pressed="{{t.isCand}}" onClick="{{t.markCand}}">Candidata</button>
+                  <button class="sg-disc" aria-pressed="{{t.isDisc}}" onClick="{{t.markDisc}}">Da scartare</button>
+                </div>
+                <div class="card-foot">
+                  <button class="btn btn-primary" onClick="{{t.open}}">Apri dettaglio</button>
+                  <button class="btn btn-quiet" onClick="{{t.remove}}">Rimuovi dall’osservazione</button>
+                </div>
+              </article>
+            </sc-for>
+            <sc-if value="{{lane.empty}}" hint-placeholder-val="{{ false }}"><p class="lane-empty">{{lane.emptyMsg}}</p></sc-if>
+          </section>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{w.readyCal}}" hint-placeholder-val="{{ false }}">
+      <section class="cal" data-component="DeadlineCalendar" aria-label="Calendario scadenze">
+        <div class="cal-bar">
+          <div class="cal-nav">
+            <button class="icon-btn" aria-label="Periodo precedente" onClick="{{cal.prev}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
+            <h2 class="cal-title">{{cal.label}}</h2>
+            <button class="icon-btn" aria-label="Periodo successivo" onClick="{{cal.next}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+          </div>
+          <div class="legend" aria-label="Legenda urgenza">
+            <span class="c-red"><span class="shape i-warn" aria-hidden="true"></span>Entro 3 giorni</span>
+            <span class="c-amber"><span class="shape i-clock" aria-hidden="true"></span>Entro 7 giorni</span>
+            <span class="c-gray"><span class="shape i-cal" aria-hidden="true"></span>Oltre 7 giorni</span>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Vista calendario">
+            <button aria-pressed="{{cal.isMonth}}" onClick="{{cal.toMonth}}">Mese</button>
+            <button aria-pressed="{{cal.isWeek}}" onClick="{{cal.toWeek}}">Lista settimanale</button>
+          </div>
+        </div>
+        <sc-if value="{{cal.isMonthB}}" hint-placeholder-val="{{ true }}">
+          <div class="cal-dow" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>
+          <div class="cal-grid">
+            <sc-for list="{{cal.cells}}" as="c" hint-placeholder-count="35">
+              <div class="cal-day {{c.cls}}">
+                <span class="cal-n mono">{{c.day}}</span>
+                <sc-for list="{{c.events}}" as="e">
+                  <button class="ev {{e.cls}}" onClick="{{e.open}}" aria-label="{{e.aria}}"><span class="ev-t">{{e.short}}</span><span class="ev-m">{{e.buyer}}</span><span class="ev-h mono">ore {{e.time}}</span></button>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{cal.isWeekB}}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{cal.weeks}}" as="wk" hint-placeholder-count="2">
+            <div class="wk">
+              <h3 class="wk-t">{{wk.label}}</h3>
+              <sc-for list="{{wk.items}}" as="e">
+                <button class="wk-row" onClick="{{e.open}}">
+                  <span class="wk-date"><span class="wk-d mono">{{e.dayNum}}</span><span class="wk-dow">{{e.dow}}</span></span>
+                  <span class="wk-main"><span class="wk-title">{{e.title}}</span><span class="wk-buyer">{{e.buyer}}</span></span>
+                  <span class="badge {{e.urgCls}}">{{e.dlLabel}}</span>
+                  <span class="wk-time mono">ore {{e.time}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{cal.noWeeks}}" hint-placeholder-val="{{ false }}"><p class="lane-empty">Nessuna scadenza imminente tra le gare in osservazione.</p></sc-if>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{w.loading}}" hint-placeholder-val="{{ false }}">
+      <div class="pipeline" aria-busy="true" aria-label="Caricamento gare in osservazione">
+        <sc-for list="{{skel3}}" as="k" hint-placeholder-count="3">
+          <div class="lane">
+            <div class="skel" style="height: 20px; width: 55%; margin: 8px"></div>
+            <div class="skel-card"><div class="skel" style="height: 24px; width: 120px; border-radius: 999px"></div><div class="skel" style="height: 16px; width: 90%"></div><div class="skel" style="height: 16px; width: 60%"></div><div class="skel" style="height: 38px"></div></div>
+            <div class="skel-card"><div class="skel" style="height: 24px; width: 120px; border-radius: 999px"></div><div class="skel" style="height: 16px; width: 80%"></div><div class="skel" style="height: 38px"></div></div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{w.empty}}" hint-placeholder-val="{{ false }}">
+      <div class="state">
+        <span class="state-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+        <p class="state-t">Nessuna gara in osservazione</p>
+        <p class="state-d">Usa “Tieni d’occhio” su una gara del resoconto di oggi per seguirla qui, insieme alle sue scadenze.</p>
+        <button class="btn btn-ghost" onClick="{{goOggi}}">Vai al resoconto di oggi</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{w.error}}" hint-placeholder-val="{{ false }}">
+      <div class="state state-err" role="alert">
+        <span class="state-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></span>
+        <p class="state-t">Impossibile caricare le gare in osservazione.</p>
+        <p class="state-d">Il servizio non ha risposto. I dati non sono andati persi.</p>
+        <button class="btn btn-primary" onClick="{{retry}}">Riprova</button>
+      </div>
+    </sc-if>
+  </section>
+</sc-if>
+
+<!-- ============ STORICO DECISIONI ============ -->
+<sc-if value="{{showHist}}" hint-placeholder-val="{{ false }}">
+  <section class="sec" data-component="DecisionHistory">
+    <header class="page-head">
+      <div>
+        <h1 class="title">Storico decisioni</h1>
+        <p class="sub">Gare valutate e relativi esiti</p>
+      </div>
+      <sc-if value="{{h.anyActive}}" hint-placeholder-val="{{ false }}"><button class="btn btn-quiet" onClick="{{h.reset}}">Azzera filtri</button></sc-if>
+    </header>
+
+    <sc-if value="{{h.ready}}" hint-placeholder-val="{{ true }}">
+      <div class="hfilters" role="group" aria-label="Filtri storico">
+        <label class="hf">Periodo
+          <select value="{{h.f.period}}" onChange="{{h.on.period}}"><option value="all">Tutto</option><option value="30">Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option></select>
+        </label>
+        <label class="hf">Esito
+          <select value="{{h.f.outcome}}" onChange="{{h.on.outcome}}"><option value="all">Tutti</option><option value="discarded">Scartata</option><option value="monitored">Monitorata</option><option value="deepened">Approfondita</option><option value="candidate">Candidata</option></select>
+        </label>
+        <label class="hf">Ente
+          <select value="{{h.f.buyer}}" onChange="{{h.on.buyer}}"><option value="all">Tutti</option><sc-for list="{{h.buyers}}" as="b"><option value="{{b.v}}">{{b.v}}</option></sc-for></select>
+        </label>
+        <label class="hf">CPV
+          <select value="{{h.f.cpv}}" onChange="{{h.on.cpv}}"><option value="all">Tutti</option><option value="72">72 · Servizi IT</option><option value="48">48 · Software</option><option value="302">302 · Hardware</option><option value="324">324 · Reti e AV</option><option value="642">642 · Telecomunicazioni</option></select>
+        </label>
+        <label class="hf">Importo
+          <select value="{{h.f.value}}" onChange="{{h.on.value}}"><option value="all">Tutti</option><option value="lt">Fino a € 250.000</option><option value="mid">€ 250.000 – 1 M</option><option value="gt">Oltre € 1 M</option></select>
+        </label>
+        <label class="hf">Punteggio
+          <select value="{{h.f.score}}" onChange="{{h.on.score}}"><option value="all">Tutti</option><option value="4">4–5</option><option value="3">3</option><option value="2">1–2</option></select>
+        </label>
+      </div>
+
+      <ol class="hist" data-component="DecisionHistoryList">
+        <sc-for list="{{h.items}}" as="e" hint-placeholder-count="4">
+          <li class="hrow" style="animation-delay: {{e.delay}}ms">
+            <div class="hrow-main">
+              <div class="hrow-top"><span class="badge {{e.outCls}}">{{e.outLabel}}</span><span>Decisa il <span class="mono">{{e.decFmt}}</span> da {{e.decBy}}</span></div>
+              <h3 class="hrow-title">{{e.title}}</h3>
+              <p class="buyer">{{e.buyer_name}} · <span class="mono">{{e.valueFmt}}</span></p>
+              <p class="reason {{e.reasonCls}}">{{e.reasonText}}</p>
+            </div>
+            <div class="hrow-act">
+              <button class="btn btn-ghost" aria-expanded="{{e.tlOpenStr}}" onClick="{{e.toggleTl}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle><path d="M7 12h10"></path></svg>{{e.tlLabel}}</button>
+              <button class="btn btn-quiet" onClick="{{e.open}}">Dettaglio storico</button>
+            </div>
+            <sc-if value="{{e.tlOpen}}" hint-placeholder-val="{{ false }}">
+              <ol class="tl" aria-label="Timeline della gara">
+                <sc-for list="{{e.steps}}" as="st">
+                  <li class="tl-step {{st.cls}}"><span class="tl-dot" aria-hidden="true"></span><div><p class="tl-l">{{st.label}}</p><p class="tl-m"><span class="mono">{{st.date}}</span> {{st.meta}}</p></div></li>
+                </sc-for>
+              </ol>
+            </sc-if>
+          </li>
+        </sc-for>
+      </ol>
+      <sc-if value="{{h.filterEmpty}}" hint-placeholder-val="{{ false }}">
+        <div class="state">
+          <p class="state-t">Nessuna decisione con questi filtri</p>
+          <p class="state-d">Prova ad ampliare il periodo o a rimuovere un filtro.</p>
+          <button class="btn btn-ghost" onClick="{{h.reset}}">Azzera filtri</button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{h.loading}}" hint-placeholder-val="{{ false }}">
+      <div class="hist" aria-busy="true" aria-label="Caricamento storico">
+        <sc-for list="{{skel3}}" as="k" hint-placeholder-count="3">
+          <div class="skel-card"><div class="skel" style="height: 24px; width: 110px; border-radius: 999px"></div><div class="skel" style="height: 18px; width: 60%"></div><div class="skel" style="height: 14px; width: 35%"></div><div class="skel" style="height: 14px; width: 75%"></div></div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{h.empty}}" hint-placeholder-val="{{ false }}">
+      <div class="state">
+        <span class="state-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg></span>
+        <p class="state-t">Nessuna decisione registrata</p>
+        <p class="state-d">Quando il team contrassegna una gara come scartata, monitorata, approfondita o candidata, la decisione compare qui con data e motivazione.</p>
+      </div>
+    </sc-if>
+    <sc-if value="{{h.error}}" hint-placeholder-val="{{ false }}">
+      <div class="state state-err" role="alert">
+        <span class="state-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></span>
+        <p class="state-t">Impossibile caricare lo storico decisioni.</p>
+        <p class="state-d">Riprova tra qualche istante.</p>
+        <button class="btn btn-primary" onClick="{{retry}}">Riprova</button>
+      </div>
+    </sc-if>
+  </section>
+</sc-if>
+
+</main>
+
+<!-- ============ DETTAGLIO GARA (pannello laterale) ============ -->
+<sc-if value="{{hasDetail}}" hint-placeholder-val="{{ false }}">
+  <button class="scrim" aria-label="Chiudi dettaglio" onClick="{{closeDetail}}"></button>
+  <aside class="panel" data-component="TenderDetailPanel" aria-label="Dettaglio gara">
+    <header class="p-head">
+      <div class="p-top">
+        <p class="p-buyer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"></path></svg>{{dt.buyer_name}}</p>
+        <button class="icon-btn" aria-label="Chiudi dettaglio" onClick="{{closeDetail}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+      </div>
+      <h2 class="p-title">{{dt.title}}</h2>
+      <div class="p-meta">
+        <span>N. TED <span class="mono">{{dt.publication_number}}</span></span>
+        <span>CPV <span class="mono">{{dt.cpvStr}}</span></span>
+        <span>Pubblicata il <span class="mono">{{dt.pubFmt}}</span></span>
+        <a class="ext" href="{{dt.tedUrl}}" target="_blank" rel="noopener">Apri su TED<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"></path></svg></a>
+      </div>
+      <div class="p-actions">
+        <button class="btn btn-ghost" aria-pressed="{{dt.watchedStr}}" onClick="{{dt.toggleWatch}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>{{dt.watchLabel}}</button>
+        <div class="menu-wrap">
+          <button class="btn btn-primary" aria-expanded="{{menuOpenStr}}" aria-haspopup="true" onClick="{{toggleMenu}}">Contrassegna decisione<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+            <div class="menu">
+              <sc-for list="{{decisionOpts}}" as="o" hint-placeholder-count="4">
+                <button class="menu-i" aria-pressed="{{o.on}}" onClick="{{o.pick}}"><span class="badge {{o.cls}}">{{o.label}}</span><span class="menu-d">{{o.desc}}</span></button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <button class="btn btn-ghost" onClick="{{share}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"></path></svg>Condividi</button>
+      </div>
+      <sc-if value="{{dt.hasDecision}}" hint-placeholder-val="{{ false }}">
+        <p class="p-dec"><span class="badge {{dt.decCls}}">{{dt.decLabel}}</span><span>{{dt.decLine}}</span></p>
+      </sc-if>
+    </header>
+
+    <div class="p-body">
+      <section class="p-sec" aria-labelledby="h-sintesi">
+        <div class="sec-h"><h3 id="h-sintesi">Sintesi esecutiva</h3><span class="badge {{dt.repCls}}">{{dt.repLabel}}</span></div>
+        <sc-if value="{{dt.hasReport}}" hint-placeholder-val="{{ true }}"><p class="summary">{{dt.summary}}</p></sc-if>
+        <sc-if value="{{dt.noReport}}" hint-placeholder-val="{{ false }}"><p class="summary summary-empty">Report non ancora disponibile: i documenti di gara non sono stati scaricati, quindi la sintesi e i requisiti verranno generati appena accessibili. Qui sotto trovi i dati principali dell’avviso TED.</p></sc-if>
+      </section>
+
+      <section class="p-sec" aria-labelledby="h-info">
+        <div class="sec-h"><h3 id="h-info">Informazioni chiave</h3><span class="sec-c mono">{{dt.keyCount}}</span></div>
+        <sc-if value="{{dt.hasReport}}" hint-placeholder-val="{{ true }}">
+          <div class="vf-grid">
+            <sc-for list="{{dt.keyFields}}" as="f" hint-placeholder-count="6">
+              <div class="vf {{f.cls}}" data-component="VerificationField">
+                <div class="vf-top"><span class="vf-l">{{f.label}}</span><span class="badge {{f.badgeCls}}">{{f.badgeLabel}}</span></div>
+                <sc-if value="{{f.notEditing}}" hint-placeholder-val="{{ true }}"><p class="vf-v {{f.monoCls}}">{{f.value}}</p></sc-if>
+                <sc-if value="{{f.editing}}" hint-placeholder-val="{{ false }}">
+                  <div class="vf-edit">
+                    <label class="sr" for="{{f.inputId}}">Valore corretto per {{f.label}}</label>
+                    <input id="{{f.inputId}}" class="vf-in" value="{{f.editValue}}" onChange="{{f.onEditValue}}">
+                    <div class="vf-ea"><button class="btn-s btn-s-primary" onClick="{{f.save}}">Salva correzione</button><button class="btn-s" onClick="{{f.cancel}}">Annulla</button></div>
+                  </div>
+                </sc-if>
+                <p class="vf-src mono"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>{{f.src}}</p>
+                <sc-if value="{{f.hasReviewer}}" hint-placeholder-val="{{ false }}"><p class="vf-rev">{{f.revLine}}</p></sc-if>
+                <sc-if value="{{f.showActions}}" hint-placeholder-val="{{ true }}">
+                  <div class="vf-act">
+                    <sc-if value="{{f.canConfirm}}" hint-placeholder-val="{{ true }}"><button class="btn-s btn-s-ok" onClick="{{f.confirm}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Conferma campo</button></sc-if>
+                    <button class="btn-s" onClick="{{f.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Correggi</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{dt.noReport}}" hint-placeholder-val="{{ false }}">
+          <div class="ted-facts">
+            <div class="ted-f"><p class="vf-l">Scadenza offerte</p><p class="vf-v mono">{{dt.dlFull}}</p><p class="vf-src">Fonte: avviso TED</p></div>
+            <div class="ted-f"><p class="vf-l">Importo stimato</p><p class="vf-v mono">{{dt.valueFmt}}</p><p class="vf-src">Fonte: avviso TED</p></div>
+            <div class="ted-f"><p class="vf-l">Rilevanza</p><p class="vf-v mono">{{dt.relevance_score}}/5</p><p class="vf-src">Calcolata su CPV e oggetto</p></div>
+          </div>
+        </sc-if>
+      </section>
+
+      <sc-if value="{{dt.hasReport}}" hint-placeholder-val="{{ true }}">
+        <section class="p-sec" aria-labelledby="h-req">
+          <div class="sec-h"><h3 id="h-req">Requisiti e certificazioni</h3><span class="sec-c mono">{{dt.reqCount}}</span></div>
+          <div class="vf-grid">
+            <sc-for list="{{dt.reqFields}}" as="f" hint-placeholder-count="5">
+              <div class="vf {{f.cls}}" data-component="VerificationField">
+                <div class="vf-top"><span class="vf-l">{{f.label}}</span><span class="badge {{f.badgeCls}}">{{f.badgeLabel}}</span></div>
+                <sc-if value="{{f.notEditing}}" hint-placeholder-val="{{ true }}"><p class="vf-v {{f.monoCls}}">{{f.value}}</p></sc-if>
+                <sc-if value="{{f.editing}}" hint-placeholder-val="{{ false }}">
+                  <div class="vf-edit">
+                    <label class="sr" for="{{f.inputId}}">Valore corretto per {{f.label}}</label>
+                    <input id="{{f.inputId}}" class="vf-in" value="{{f.editValue}}" onChange="{{f.onEditValue}}">
+                    <div class="vf-ea"><button class="btn-s btn-s-primary" onClick="{{f.save}}">Salva correzione</button><button class="btn-s" onClick="{{f.cancel}}">Annulla</button></div>
+                  </div>
+                </sc-if>
+                <p class="vf-src mono"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>{{f.src}}</p>
+                <sc-if value="{{f.hasReviewer}}" hint-placeholder-val="{{ false }}"><p class="vf-rev">{{f.revLine}}</p></sc-if>
+                <sc-if value="{{f.showActions}}" hint-placeholder-val="{{ true }}">
+                  <div class="vf-act">
+                    <sc-if value="{{f.canConfirm}}" hint-placeholder-val="{{ true }}"><button class="btn-s btn-s-ok" onClick="{{f.confirm}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Conferma campo</button></sc-if>
+                    <button class="btn-s" onClick="{{f.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Correggi</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <section class="p-sec" aria-labelledby="h-docs">
+        <div class="sec-h"><h3 id="h-docs">Documenti di gara</h3><span class="sec-c mono">{{dt.docCount}}</span></div>
+        <ul class="docs">
+          <sc-for list="{{dt.docs}}" as="doc" hint-placeholder-count="3">
+            <li class="doc">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>
+              <span class="doc-n mono">{{doc.name}}</span>
+              <span class="badge {{doc.cls}}">{{doc.label}}</span>
+              <sc-if value="{{doc.unavailable}}" hint-placeholder-val="{{ false }}"><a class="ext" href="{{doc.url}}" target="_blank" rel="noopener">Piattaforma dell’ente<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"></path></svg></a></sc-if>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="p-foot" data-component="ReportFooter">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+      <span>{{dt.footer}}</span>
+    </footer>
+  </aside>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>{{toast}}</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"primary":{"editor":"color","default":"#1F4FD1","options":["#1F4FD1","#0B5CAD","#2E3FC7","#0F6CBD"],"section":"Tema"},"demoState":{"editor":"enum","default":"normale","options":["normale","caricamento","vuoto","errore"],"section":"Stati demo"},"$preview":{"width":1440,"height":1320}}'>
+// ---------------------------------------------------------------------------
+// Monitoraggio Gare IT — prototipo. Dati fittizi, struttura coerente con l'API REST.
+// "Oggi" del prototipo: 13/10/2026.
+// ---------------------------------------------------------------------------
+var TODAY = '2026-10-13';
+var ME = 'F. Ciano';
+var M_S = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+var M_L = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+var D_L = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+var D_S = ['dom','lun','mar','mer','gio','ven','sab'];
+
+function pd(s){ var p = s.slice(0,10).split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function isoOf(dt){ var m = dt.getMonth()+1, d = dt.getDate(); return dt.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d; }
+function fd(s){ var x = pd(s); return x.getDate()+' '+M_S[x.getMonth()]+' '+x.getFullYear(); }
+function ft(s){ return s.length > 10 ? s.slice(11,16) : '23:59'; }
+function dleft(s){ return Math.round((pd(s) - pd(TODAY)) / 86400000); }
+function eur(n){ return '€ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+var OUT = {
+  discarded: { label: 'Scartata', cls: 'b-gray i-x', desc: 'Non partecipiamo' },
+  monitored: { label: 'Monitorata', cls: 'b-amber i-clock', desc: 'Seguiamo l’esito senza investire' },
+  deepened:  { label: 'Approfondita', cls: 'b-blue i-pending', desc: 'Analisi di dettaglio in corso o conclusa' },
+  candidate: { label: 'Candidata', cls: 'b-green i-ok', desc: 'Prepariamo l’offerta' }
+};
+var REP = {
+  absent:    { label: 'Report assente', cls: 'b-gray i-none' },
+  to_review: { label: 'Report da verificare', cls: 'b-amber i-pending' },
+  verified:  { label: 'Report verificato', cls: 'b-green i-ok' }
+};
+
+var DOCS_STD = [
+  { name: 'Disciplinare di gara.pdf', status: 'downloaded', url: '' },
+  { name: 'Capitolato tecnico.pdf', status: 'downloaded', url: '' },
+  { name: 'Schema di contratto.pdf', status: 'downloaded', url: '' }
+];
+var PLATFORM = 'https://piattaforma-ente.example.it/gare';
+
+var TENDERS = [
+  { id: 't01', publication_number: '612408-2026', title: 'Servizi di sviluppo e manutenzione applicativa per il sistema informativo regionale', buyer_name: 'Regione Valdora', cpv_codes: ['72200000','72260000'], estimated_value: 4500000, publication_date: '2026-10-13', submission_deadline: '2026-10-25T12:00', relevance_score: 5, report_status: 'to_review', watch_status: 'none', decision: null,
+    documents: DOCS_STD.concat([{ name: 'Allegati tecnici e DGUE', status: 'unavailable', url: PLATFORM }]),
+    report: { status: 'to_review', verified: [0,3], reviewer: 'L. Gatti', reviewed_at: '2026-10-13',
+      summary: 'La Regione affida per 36 mesi lo sviluppo evolutivo e la manutenzione del sistema informativo regionale (anagrafi, tributi, sanità territoriale). L’ambito coincide con i nostri servizi di application management su stack Java e cloud ibrido. Importo e durata rendono la gara strategica; il punto da chiarire è la referenza su un sistema regionale di pari dimensione.',
+      k: { clar: '2026-10-19', sopr: 'Non previsto', dur: '36 mesi + 12 opzionali', crit: 'Offerta economicamente più vantaggiosa (80 tecnica / 20 economica)', iso9001: 'Richiesta', iso27001: 'Richiesta', fatt: 'Almeno € 9.000.000 nel triennio 2023–2025', ref: 'Almeno 1 contratto di application management per una PA regionale da € 1.500.000', qual: 'Iscrizione CCIAA; assenza di cause di esclusione (artt. 94–98 D.Lgs. 36/2023)' } } },
+  { id: 't02', publication_number: '612977-2026', title: 'Fornitura di licenze software per la gestione documentale', buyer_name: 'Comune di Borgoleone', cpv_codes: ['48000000','48311000'], estimated_value: 380000, publication_date: '2026-10-13', submission_deadline: '2026-10-16T13:00', relevance_score: 3, report_status: 'absent', watch_status: 'none', decision: null,
+    documents: [{ name: 'Bando di gara (avviso TED)', status: 'downloaded', url: '' }, { name: 'Documentazione di gara', status: 'unavailable', url: PLATFORM }], report: null },
+  { id: 't03', publication_number: '613105-2026', title: 'Servizi di cybersecurity e SOC', buyer_name: 'Azienda Sanitaria Territoriale Colli Alti', cpv_codes: ['72000000','72590000'], estimated_value: 2100000, publication_date: '2026-10-13', submission_deadline: '2026-11-07T12:00', relevance_score: 4, report_status: 'verified', watch_status: 'none', decision: null,
+    documents: DOCS_STD,
+    report: { status: 'verified', reviewer: 'S. Moretti', reviewed_at: '2026-10-13',
+      summary: 'L’Azienda sanitaria cerca un fornitore per servizi gestiti di sicurezza: SOC attivo 24/7, gestione delle vulnerabilità e risposta agli incidenti per 48 mesi. È un ambito in crescita e la nostra practice security ha referenze sanitarie comparabili. I requisiti risultano soddisfatti; la valutazione premia soprattutto il modello organizzativo del SOC.',
+      k: { clar: '2026-10-28', sopr: 'Facoltativo, entro il 23 ott 2026', dur: '48 mesi', crit: 'Offerta economicamente più vantaggiosa (70 / 30)', iso9001: 'Richiesta', iso27001: 'Richiesta, con estensione ISO 27017', fatt: 'Almeno € 4.000.000 nel triennio', ref: '2 servizi SOC per enti sanitari negli ultimi 3 anni', qual: 'Almeno 4 risorse con certificazione CISSP o CISM' } } },
+  { id: 't04', publication_number: '613342-2026', title: 'Fornitura di postazioni di lavoro e notebook per gli uffici giudiziari', buyer_name: 'Agenzia Acquisti Regione Valdora', cpv_codes: ['30213000','30213100'], estimated_value: 1250000, publication_date: '2026-10-13', submission_deadline: '2026-10-19T12:00', relevance_score: 2, report_status: 'absent', watch_status: 'none', decision: null,
+    documents: [{ name: 'Bando di gara (avviso TED)', status: 'downloaded', url: '' }, { name: 'Documentazione di gara', status: 'unavailable', url: PLATFORM }], report: null },
+  { id: 't05', publication_number: '613590-2026', title: 'Servizi di connettività e rete dati per le sedi universitarie', buyer_name: 'Università degli Studi di Montecrespo', cpv_codes: ['64200000','32420000'], estimated_value: 860000, publication_date: '2026-10-13', submission_deadline: '2026-10-31T12:00', relevance_score: 4, report_status: 'to_review', watch_status: 'none', decision: null,
+    documents: DOCS_STD.concat([{ name: 'Planimetrie sedi', status: 'unavailable', url: PLATFORM }]),
+    report: { status: 'to_review', verified: [0], reviewer: 'A. Rinaldi', reviewed_at: '2026-10-13',
+      summary: 'L’Università rinnova per 24 mesi la connettività tra 9 sedi e il data center di ateneo, inclusa la gestione della rete in fibra e del Wi-Fi. È un ambito adiacente al nostro core di networking gestito, da presidiare insieme a un partner TLC. Il report va verificato soprattutto sui requisiti di qualificazione tecnica.',
+      k: { clar: '2026-10-24', sopr: 'Obbligatorio, 21 ott 2026', dur: '24 mesi', crit: 'Offerta economicamente più vantaggiosa (70 / 30)', iso9001: 'Richiesta', iso27001: 'Non richiesta', fatt: 'Almeno € 1.500.000 nel triennio', ref: 'Servizi di rete per almeno 2 enti con 5 o più sedi', qual: 'Autorizzazione generale MIMIT per servizi di comunicazione elettronica' } } },
+  { id: 't06', publication_number: '613811-2026', title: 'Fornitura di sistemi di videoconferenza per le aule consiliari', buyer_name: 'Città Metropolitana di Portalba', cpv_codes: ['32400000','32322000'], estimated_value: 145000, publication_date: '2026-10-13', submission_deadline: '2026-11-03T12:00', relevance_score: 1, report_status: 'absent', watch_status: 'none', decision: null,
+    documents: [{ name: 'Bando di gara (avviso TED)', status: 'downloaded', url: '' }], report: null },
+
+  // In osservazione
+  { id: 't07', publication_number: '588214-2026', title: 'Migrazione in cloud dei servizi applicativi e gestione dell’infrastruttura', buyer_name: 'Provincia di Serravento', cpv_codes: ['72500000','72222300'], estimated_value: 3200000, publication_date: '2026-09-24', submission_deadline: '2026-10-15T13:00', relevance_score: 5, report_status: 'verified', watch_status: 'candidate', watched_at: '2026-09-28', decision: null,
+    documents: DOCS_STD,
+    report: { status: 'verified', reviewer: 'M. Ferri', reviewed_at: '2026-10-01',
+      summary: 'La Provincia vuole migrare 40 applicativi su cloud qualificato e affidare la gestione dell’infrastruttura per 36 mesi. È pienamente nel nostro perimetro: migrazione, FinOps e gestione operativa. Tutti i requisiti risultano soddisfatti; resta da chiudere l’offerta economica prima della scadenza.',
+      k: { clar: '2026-10-05', sopr: 'Non previsto', dur: '36 mesi', crit: 'Offerta economicamente più vantaggiosa (80 / 20)', iso9001: 'Richiesta', iso27001: 'Richiesta', fatt: 'Almeno € 6.000.000 nel triennio', ref: '1 migrazione cloud per una PA con almeno 30 applicativi', qual: 'Servizi cloud qualificati ACN' } } },
+  { id: 't08', publication_number: '595730-2026', title: 'Piattaforma di interoperabilità e API gateway per i servizi al cittadino', buyer_name: 'Comune di Lagonero', cpv_codes: ['72230000'], estimated_value: 690000, publication_date: '2026-09-30', submission_deadline: '2026-10-20T12:00', relevance_score: 4, report_status: 'to_review', watch_status: 'watching', watched_at: '2026-10-02', decision: null,
+    documents: DOCS_STD,
+    report: { status: 'to_review', verified: [0,3], reviewer: 'L. Gatti', reviewed_at: '2026-10-05',
+      summary: 'Il Comune realizza una piattaforma di interoperabilità conforme alle linee guida PDND, con API gateway e catalogo dei servizi al cittadino. Il progetto è piccolo ma replicabile in altri comuni del territorio. Da verificare il requisito sulle referenze PDND e il peso del criterio tecnico.',
+      k: { clar: '2026-10-12', sopr: 'Non previsto', dur: '18 mesi', crit: 'Offerta economicamente più vantaggiosa (75 / 25)', iso9001: 'Richiesta', iso27001: 'Preferenziale (punteggio tecnico)', fatt: 'Almeno € 1.000.000 nel triennio', ref: '1 progetto di integrazione PDND completato', qual: 'Iscrizione CCIAA nel settore informatico' } } },
+  { id: 't09', publication_number: '598041-2026', title: 'Servizi di data management e business intelligence per il controllo di gestione', buyer_name: 'Azienda Ospedaliera San Teodoro', cpv_codes: ['72300000','48600000'], estimated_value: 1480000, publication_date: '2026-10-02', submission_deadline: '2026-11-12T12:00', relevance_score: 4, report_status: 'verified', watch_status: 'to_deepen', watched_at: '2026-10-06',
+    decision: { status: 'deepened', reason: 'Ambito BI coerente con la nostra offerta; da valutare la capacità di staffing su progetti sanitari.', decided_at: '2026-10-08', decided_by: 'A. Rinaldi' },
+    documents: DOCS_STD,
+    report: { status: 'verified', reviewer: 'A. Rinaldi', reviewed_at: '2026-10-07',
+      summary: 'L’Azienda ospedaliera cerca un partner per costruire il data warehouse aziendale e i cruscotti di controllo di gestione, con 36 mesi di servizi di data management. L’ambito BI è coerente con la nostra offerta; la scelta dipende dalla disponibilità di figure con esperienza su flussi sanitari.',
+      k: { clar: '2026-10-30', sopr: 'Non previsto', dur: '36 mesi', crit: 'Offerta economicamente più vantaggiosa (70 / 30)', iso9001: 'Richiesta', iso27001: 'Richiesta', fatt: 'Almeno € 2.500.000 nel triennio', ref: '2 progetti BI in ambito sanitario', qual: 'Conformità al trattamento di dati sanitari (GDPR art. 9)' } } },
+  { id: 't10', publication_number: '602266-2026', title: 'Fornitura e manutenzione di software gestionale per il protocollo informatico', buyer_name: 'Consorzio di Bonifica Pianura Est', cpv_codes: ['48000000','72261000'], estimated_value: 210000, publication_date: '2026-10-07', submission_deadline: '2026-11-04T12:00', relevance_score: 3, report_status: 'to_review', watch_status: 'watching', watched_at: '2026-10-09', decision: null,
+    documents: DOCS_STD.slice(0,2),
+    report: { status: 'to_review', verified: [], reviewer: null, reviewed_at: null,
+      summary: 'Il Consorzio sostituisce il software di protocollo informatico e chiede 48 mesi di manutenzione. Importo contenuto ma il prodotto è già nel nostro catalogo e richiede poca personalizzazione. Il report non è ancora stato verificato.',
+      k: { clar: '2026-10-27', sopr: 'Non previsto', dur: '48 mesi', crit: 'Minor prezzo', iso9001: 'Non richiesta', iso27001: 'Non richiesta', fatt: 'Nessun minimo indicato', ref: '3 installazioni in enti pubblici', qual: 'Conformità alle Linee guida AgID sul documento informatico' } } },
+
+  // Storico
+  { id: 't11', publication_number: '571902-2026', title: 'Servizi di help desk e assistenza utenti di secondo livello', buyer_name: 'Comune di Ripafonda', cpv_codes: ['72253000'], estimated_value: 95000, publication_date: '2026-09-18', submission_deadline: '2026-10-09T12:00', relevance_score: 2, report_status: 'absent', watch_status: 'discarded', decision: { status: 'discarded', reason: 'Scartata per importo non rilevante: sotto la soglia minima di € 250.000 fissata per le nuove gare.', decided_at: '2026-09-22', decided_by: 'M. Ferri' },
+    documents: [{ name: 'Bando di gara (avviso TED)', status: 'downloaded', url: '' }], report: null },
+  { id: 't12', publication_number: '549318-2026', title: 'Sviluppo del portale regionale dei servizi turistici', buyer_name: 'Regione Valdora', cpv_codes: ['72413000','72212000'], estimated_value: 540000, publication_date: '2026-09-01', submission_deadline: '2026-10-06T12:00', relevance_score: 3, report_status: 'verified', watch_status: 'none', watched_at: '2026-09-04', decision: { status: 'monitored', reason: 'Interessante, ma la referenza nel settore turistico va coperta con un partner: seguiamo l’esito dell’aggiudicazione.', decided_at: '2026-09-15', decided_by: 'L. Gatti' },
+    documents: DOCS_STD,
+    report: { status: 'verified', reviewer: 'L. Gatti', reviewed_at: '2026-09-10',
+      summary: 'La Regione rifà il portale dei servizi turistici con prenotazioni integrate e app mobile. Tecnicamente è nel nostro perimetro, ma la gara richiede una referenza specifica nel settore turistico che oggi non abbiamo.',
+      k: { clar: '2026-09-25', sopr: 'Non previsto', dur: '24 mesi', crit: 'Offerta economicamente più vantaggiosa (80 / 20)', iso9001: 'Richiesta', iso27001: 'Non richiesta', fatt: 'Almeno € 1.000.000 nel triennio', ref: '1 portale turistico pubblico negli ultimi 3 anni', qual: 'Iscrizione CCIAA' } } },
+  { id: 't13', publication_number: '530775-2026', title: 'Licenze e servizi di manutenzione per sistemi ERP', buyer_name: 'Autorità Portuale del Mar di Levante', cpv_codes: ['48400000','72267000'], estimated_value: 1900000, publication_date: '2026-08-20', submission_deadline: '2026-09-30T12:00', relevance_score: 4, report_status: 'verified', watch_status: 'none', watched_at: '2026-08-24', decision: { status: 'candidate', reason: 'Allineata alla nostra offerta ERP: referenze e ISO 27001 disponibili. Offerta presentata il 29 settembre.', decided_at: '2026-09-12', decided_by: 'S. Moretti' },
+    documents: DOCS_STD,
+    report: { status: 'verified', reviewer: 'S. Moretti', reviewed_at: '2026-09-02',
+      summary: 'L’Autorità portuale rinnova licenze e manutenzione del sistema ERP per 48 mesi, con evolutive su contabilità e acquisti. È allineata alla nostra offerta ERP e tutti i requisiti risultano soddisfatti.',
+      k: { clar: '2026-09-16', sopr: 'Non previsto', dur: '48 mesi', crit: 'Offerta economicamente più vantaggiosa (70 / 30)', iso9001: 'Richiesta', iso27001: 'Richiesta', fatt: 'Almeno € 3.000.000 nel triennio', ref: '2 progetti ERP per enti pubblici economici', qual: 'Partner certificato del produttore ERP' } } }
+];
+
+function initWatch(){
+  var w = {};
+  TENDERS.forEach(function(t){ if (['watching','to_deepen','candidate'].indexOf(t.watch_status) >= 0 && t.publication_date !== TODAY && dleft(t.submission_deadline) >= 0) w[t.id] = { status: t.watch_status, added_at: t.watched_at }; });
+  return w;
+}
+function initDec(){
+  var d = {};
+  TENDERS.forEach(function(t){ if (t.decision) d[t.id] = t.decision; });
+  return d;
+}
+
+class Component extends DCLogic {
+  state = {
+    tab: 'oggi', todayFilter: 'all', wf: {}, watchView: 'pipeline', calMode: 'month', calY: 2026, calM: 9,
+    hist: { period: 'all', outcome: 'all', buyer: 'all', cpv: 'all', value: 'all', score: 'all' },
+    tl: null, query: '', detailId: null, menu: false,
+    watch: initWatch(), decisions: initDec(), fields: {}, editing: null, editValue: '', toast: '', override: null
+  };
+
+  componentDidUpdate(prev){
+    if (prev && prev.demoState !== this.props.demoState && this.state.override) this.setState({ override: null });
+  }
+  componentWillUnmount(){ clearTimeout(this._tt); clearTimeout(this._rt); }
+
+  showToast(msg){
+    clearTimeout(this._tt);
+    this.setState({ toast: msg });
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  setWatch(id, status){
+    var w = Object.assign({}, this.state.watch);
+    if (status === null) delete w[id];
+    else w[id] = { status: status, added_at: (w[id] && w[id].added_at) || TODAY };
+    this.setState({ watch: w });
+  }
+  setField(key, patch){
+    var fs = Object.assign({}, this.state.fields);
+    fs[key] = Object.assign({}, fs[key] || {}, patch);
+    this.setState({ fields: fs });
+  }
+
+  fieldsFor(t){
+    if (!t.report) return null;
+    var s = this.state, R = t.report, k = R.k;
+    var defs = [
+      ['key', 'Scadenza offerte', fd(t.submission_deadline) + ', ore ' + ft(t.submission_deadline), 'Disciplinare di gara.pdf', 4, true],
+      ['key', 'Scadenza chiarimenti', fd(k.clar) + ', ore 12:00', 'Disciplinare di gara.pdf', 5, true],
+      ['key', 'Sopralluogo', k.sopr, 'Disciplinare di gara.pdf', 6, false],
+      ['key', 'Importo a base d’asta', eur(t.estimated_value) + ' IVA esclusa', 'Disciplinare di gara.pdf', 3, true],
+      ['key', 'Durata del contratto', k.dur, 'Schema di contratto.pdf', 2, false],
+      ['key', 'Criterio di aggiudicazione', k.crit, 'Disciplinare di gara.pdf', 18, false],
+      ['req', 'ISO 9001', k.iso9001, 'Disciplinare di gara.pdf', 11, false],
+      ['req', 'ISO 27001', k.iso27001, 'Disciplinare di gara.pdf', 11, false],
+      ['req', 'Fatturato minimo', k.fatt, 'Disciplinare di gara.pdf', 10, false],
+      ['req', 'Referenze', k.ref, 'Disciplinare di gara.pdf', 10, false],
+      ['req', 'Requisiti di qualificazione', k.qual, 'Disciplinare di gara.pdf', 9, false]
+    ];
+    var allVer = R.status === 'verified';
+    return defs.map(function(d, i){
+      var key = t.id + '-' + i;
+      var baseVer = allVer || (R.verified || []).indexOf(i) >= 0;
+      var f = Object.assign({ value: d[2], status: baseVer ? 'verified' : 'to_review', reviewer: baseVer ? R.reviewer : null, reviewed_at: baseVer ? R.reviewed_at : null, corrected: false }, s.fields[key] || {});
+      return { key: key, group: d[0], label: d[1], value: f.value, source_doc: d[3], source_page: d[4], mono: d[5], verification_status: f.status, reviewer: f.reviewer, reviewed_at: f.reviewed_at, corrected: f.corrected };
+    });
+  }
+
+  decorate(t){
+    var s = this.state;
+    var dl = dleft(t.submission_deadline);
+    var w = s.watch[t.id] || null;
+    var dec = s.decisions[t.id] || null;
+    var fields = this.fieldsFor(t);
+    var rep = 'absent';
+    if (fields) rep = fields.every(function(f){ return f.verification_status === 'verified'; }) ? 'verified' : 'to_review';
+    var urgCls = dl < 0 ? 'b-red i-warn' : dl <= 3 ? 'b-red i-warn' : dl <= 7 ? 'b-amber i-clock' : 'b-gray i-cal';
+    var dlLabel = dl < 0 ? 'Scaduta' : dl === 0 ? 'Scade oggi' : dl === 1 ? 'Scade domani' : 'Scade tra ' + dl + ' giorni';
+    var self = this;
+    var where = dec ? 'Storico · ' + OUT[dec.status].label : w ? 'In osservazione' : t.publication_date === TODAY ? 'Oggi' : 'Archivio';
+    var mark = function(st){ return function(){
+      var cur = self.state.watch[t.id];
+      self.setWatch(t.id, cur && cur.status === st ? 'watching' : st);
+    }; };
+    var hay = norm([t.title, t.buyer_name, t.cpv_codes.join(' '), t.publication_number, where, REP[rep].label].join(' '));
+    return Object.assign({}, t, {
+      dl: dl, dlLabel: dlLabel, urgCls: urgCls,
+      dlFmt: fd(t.submission_deadline), dlFull: fd(t.submission_deadline) + ', ore ' + ft(t.submission_deadline),
+      valueFmt: eur(t.estimated_value), pubFmt: fd(t.publication_date), cpvStr: t.cpv_codes.join(', '),
+      pips: [1,2,3,4,5].map(function(n){ return { cls: n <= t.relevance_score ? 'on' : '' }; }),
+      fields: fields, repStatus: rep, repLabel: REP[rep].label, repCls: REP[rep].cls,
+      w: w, watched: !!w, watchedStr: w ? 'true' : 'false', watchLabel: w ? 'In osservazione' : 'Tieni d’occhio',
+      addedFmt: w ? fd(w.added_at) : '',
+      isDeep: String(!!w && w.status === 'to_deepen'), isCand: String(!!w && w.status === 'candidate'), isDisc: String(!!w && w.status === 'discarded'),
+      dec: dec, where: where, hay: hay,
+      open: function(){ self.setState({ detailId: t.id, menu: false, editing: null }); },
+      toggleWatch: function(){
+        if (self.state.watch[t.id]) { self.setWatch(t.id, null); self.showToast('Rimossa da “In osservazione”'); }
+        else { self.setWatch(t.id, 'watching'); self.showToast('Aggiunta a “In osservazione”'); }
+      },
+      markDeep: mark('to_deepen'), markCand: mark('candidate'), markDisc: mark('discarded'),
+      remove: function(){ self.setWatch(t.id, null); self.showToast('Rimossa da “In osservazione”'); }
+    });
+  }
+
+  renderVals(){
+    var s = this.state, self = this;
+    var demo = s.override || this.props.demoState || 'normale';
+    var ready = demo === 'normale', loading = demo === 'caricamento', empty = demo === 'vuoto', error = demo === 'errore';
+    var primary = this.props.primary ?? '#1F4FD1';
+    var all = TENDERS.map(function(t){ return self.decorate(t); });
+    var byId = {}; all.forEach(function(t){ byId[t.id] = t; });
+
+    var retry = function(){
+      clearTimeout(self._rt);
+      self.setState({ override: 'caricamento' });
+      self._rt = setTimeout(function(){ self.setState({ override: 'normale' }); }, 900);
+    };
+
+    // ---- Oggi
+    var today = ready ? all.filter(function(t){ return t.publication_date === TODAY; }) : [];
+    var F = {
+      all: function(){ return true; },
+      relevant: function(t){ return t.relevance_score >= 4; },
+      fresh: function(t){ return !t.watched && !t.dec; },
+      deadline: function(t){ return t.dl >= 0 && t.dl <= 7; },
+      review: function(t){ return t.repStatus === 'to_review'; }
+    };
+    var chipDefs = [['all','Tutte'],['relevant','Rilevanti'],['fresh','Nuove oggi'],['deadline','In scadenza'],['review','Da verificare']];
+    var setTF = function(id){ return function(){ self.setState({ todayFilter: id }); }; };
+    var oggiItems = today.filter(F[s.todayFilter]).map(function(t, i){ return Object.assign({}, t, { delay: Math.min(i, 8) * 45 }); });
+    var oggi = {
+      ready: ready, loading: loading, empty: empty, error: error,
+      n: today.length, nRel: today.filter(F.relevant).length, nUrg: today.filter(F.deadline).length,
+      fAll: setTF('all'), fRel: setTF('relevant'), fUrg: setTF('deadline'),
+      chips: chipDefs.map(function(c){ return { label: c[1], n: today.filter(F[c[0]]).length, on: String(s.todayFilter === c[0]), pick: setTF(c[0]) }; }),
+      items: oggiItems, has: oggiItems.length > 0, filterEmpty: ready && oggiItems.length === 0,
+      filterLabel: (chipDefs.filter(function(c){ return c[0] === s.todayFilter; })[0] || ['', ''])[1]
+    };
+
+    // ---- In osservazione
+    var watchedAll = all.filter(function(t){ return t.watched; });
+    var WF = [
+      ['d7', 'Scadenza entro 7 giorni', function(t){ return t.dl <= 7; }],
+      ['s4', 'Punteggio 4–5', function(t){ return t.relevance_score >= 4; }],
+      ['v1', 'Importo oltre € 1 M', function(t){ return t.estimated_value >= 1000000; }],
+      ['ver', 'Report verificato', function(t){ return t.repStatus === 'verified'; }],
+      ['rev', 'Report da verificare', function(t){ return t.repStatus !== 'verified'; }]
+    ];
+    var activeWF = WF.filter(function(x){ return s.wf[x[0]]; });
+    var watchedF = watchedAll.filter(function(t){ return activeWF.every(function(x){ return x[2](t); }); });
+    var byDl = function(a, b){ return a.dl - b.dl; };
+    var laneDefs = [
+      { id: 'imm', title: 'Scadenza imminente', desc: 'Offerte da presentare entro 7 giorni', mark: 'c-red i-warn', test: function(t){ return t.dl <= 7; }, emptyMsg: 'Nessuna scadenza nei prossimi 7 giorni.' },
+      { id: 'deep', title: 'Da approfondire', desc: 'Report verificato, valutazione in corso', mark: 'c-blue i-pending', test: function(t){ return t.dl > 7 && t.repStatus === 'verified'; }, emptyMsg: 'Nessuna gara in questa fase.' },
+      { id: 'rev', title: 'In attesa di verifica', desc: 'Report da completare o verificare', mark: 'c-amber i-clock', test: function(t){ return t.dl > 7 && t.repStatus !== 'verified'; }, emptyMsg: 'Tutti i report sono verificati.' }
+    ];
+    var wv = s.watchView;
+    var w = {
+      isPipe: String(wv === 'pipeline'), isCal: String(wv === 'calendar'),
+      toPipe: function(){ self.setState({ watchView: 'pipeline' }); }, toCal: function(){ self.setState({ watchView: 'calendar' }); },
+      readyPipe: ready && wv === 'pipeline', readyCal: ready && wv === 'calendar',
+      loading: loading, empty: empty, error: error,
+      chips: WF.map(function(x){ return { label: x[1], n: watchedAll.filter(x[2]).length, on: String(!!s.wf[x[0]]), pick: function(){ var o = Object.assign({}, self.state.wf); o[x[0]] = !o[x[0]]; self.setState({ wf: o }); } }; }),
+      lanes: laneDefs.map(function(L, li){
+        var items = watchedF.filter(L.test).sort(byDl).map(function(t, i){ return Object.assign({}, t, { delay: (li * 2 + i) * 40 }); });
+        return { title: L.title, desc: L.desc, mark: L.mark, n: items.length, items: items, empty: items.length === 0, emptyMsg: activeWF.length ? 'Nessuna gara con i filtri attivi.' : L.emptyMsg };
+      })
+    };
+
+    // ---- Calendario
+    var evOf = function(t){
+      return {
+        short: t.title.length > 46 ? t.title.slice(0, 44).trim() + '…' : t.title,
+        title: t.title, buyer: t.buyer_name, time: ft(t.submission_deadline),
+        cls: t.dl <= 3 ? 'ev-red i-warn' : t.dl <= 7 ? 'ev-amber i-clock' : 'ev-gray i-cal',
+        urgCls: t.urgCls, dlLabel: t.dlLabel,
+        aria: t.title + ', ' + t.buyer_name + ', scadenza ' + t.dlFull,
+        open: t.open
+      };
+    };
+    var cy = s.calY, cm = s.calM;
+    var first = new Date(cy, cm, 1), off = (first.getDay() + 6) % 7, dim = new Date(cy, cm + 1, 0).getDate();
+    var nCells = Math.ceil((off + dim) / 7) * 7;
+    var cells = [];
+    for (var i = 0; i < nCells; i++) {
+      var dt0 = new Date(cy, cm, 1 - off + i), key = isoOf(dt0);
+      var evs = watchedAll.filter(function(t){ return t.submission_deadline.slice(0, 10) === key; }).map(evOf);
+      cells.push({ day: dt0.getDate(), cls: [dt0.getMonth() !== cm ? 'out' : '', key === TODAY ? 'today' : ''].join(' '), events: evs });
+    }
+    var upcoming = watchedAll.filter(function(t){ return t.dl >= 0; }).sort(byDl);
+    var weeksMap = {}, weeksOrder = [];
+    var thisMon = new Date(pd(TODAY)); thisMon.setDate(thisMon.getDate() - ((thisMon.getDay() + 6) % 7));
+    upcoming.forEach(function(t){
+      var dd = pd(t.submission_deadline); var mon = new Date(dd); mon.setDate(dd.getDate() - ((dd.getDay() + 6) % 7));
+      var k = isoOf(mon);
+      if (!weeksMap[k]) {
+        var sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+        var diff = Math.round((mon - thisMon) / 604800000);
+        var range = mon.getDate() + (mon.getMonth() !== sun.getMonth() ? ' ' + M_S[mon.getMonth()] : '') + ' – ' + sun.getDate() + ' ' + M_S[sun.getMonth()];
+        weeksMap[k] = { label: (diff === 0 ? 'Questa settimana' : diff === 1 ? 'Prossima settimana' : 'Tra ' + diff + ' settimane') + ' · ' + range, items: [] };
+        weeksOrder.push(k);
+      }
+      weeksMap[k].items.push(Object.assign(evOf(t), { dayNum: dd.getDate(), dow: D_S[dd.getDay()] }));
+    });
+    var calWeek = s.calMode === 'week';
+    var cal = {
+      label: calWeek ? 'Prossime scadenze' : M_L[cm] + ' ' + cy,
+      isMonth: String(!calWeek), isWeek: String(calWeek), isMonthB: !calWeek, isWeekB: calWeek,
+      toMonth: function(){ self.setState({ calMode: 'month' }); }, toWeek: function(){ self.setState({ calMode: 'week' }); },
+      prev: function(){ var m = self.state.calM - 1, y = self.state.calY; if (m < 0) { m = 11; y--; } self.setState({ calM: m, calY: y, calMode: 'month' }); },
+      next: function(){ var m = self.state.calM + 1, y = self.state.calY; if (m > 11) { m = 0; y++; } self.setState({ calM: m, calY: y, calMode: 'month' }); },
+      cells: cells, weeks: weeksOrder.map(function(k){ return weeksMap[k]; }), noWeeks: weeksOrder.length === 0
+    };
+
+    // ---- Storico
+    var hf = s.hist;
+    var setH = function(k){ return function(e){ var o = Object.assign({}, self.state.hist); o[k] = e.target.value; self.setState({ hist: o }); }; };
+    var decided = all.filter(function(t){ return t.dec; });
+    var buyers = []; decided.forEach(function(t){ if (buyers.indexOf(t.buyer_name) < 0) buyers.push(t.buyer_name); }); buyers.sort();
+    var hItems = decided.filter(function(t){
+      var d = t.dec;
+      if (hf.period !== 'all' && dleft(d.decided_at) < -Number(hf.period)) return false;
+      if (hf.outcome !== 'all' && d.status !== hf.outcome) return false;
+      if (hf.buyer !== 'all' && t.buyer_name !== hf.buyer) return false;
+      if (hf.cpv !== 'all' && !t.cpv_codes.some(function(c){ return c.indexOf(hf.cpv) === 0; })) return false;
+      if (hf.value === 'lt' && t.estimated_value > 250000) return false;
+      if (hf.value === 'mid' && (t.estimated_value <= 250000 || t.estimated_value > 1000000)) return false;
+      if (hf.value === 'gt' && t.estimated_value <= 1000000) return false;
+      if (hf.score === '4' && t.relevance_score < 4) return false;
+      if (hf.score === '3' && t.relevance_score !== 3) return false;
+      if (hf.score === '2' && t.relevance_score > 2) return false;
+      return true;
+    }).sort(function(a, b){ return a.dec.decided_at < b.dec.decided_at ? 1 : -1; }).map(function(t, i){
+      var d = t.dec, o = OUT[d.status];
+      var watchedAt = (t.w && t.w.added_at) || t.watched_at || null;
+      var verified = (t.fields || []).filter(function(f){ return f.verification_status === 'verified' && f.reviewed_at; }).sort(function(a, b){ return a.reviewed_at < b.reviewed_at ? 1 : -1; });
+      var lastRev = verified[0];
+      var steps = [
+        { label: 'Pubblicazione su TED', date: fd(t.publication_date), meta: 'n. ' + t.publication_number, cls: 'done' },
+        watchedAt ? { label: 'Aggiunta in osservazione', date: fd(watchedAt), meta: '', cls: 'done' } : { label: 'Non aggiunta in osservazione', date: '', meta: 'Decisione presa dal resoconto giornaliero', cls: 'skip' },
+        !t.fields ? { label: 'Verifica report', date: '', meta: 'Report non disponibile', cls: 'skip' }
+          : t.repStatus === 'verified' ? { label: 'Report verificato', date: fd(lastRev.reviewed_at), meta: 'da ' + lastRev.reviewer, cls: 'done' }
+          : { label: 'Verifica report in corso', date: lastRev ? fd(lastRev.reviewed_at) : '', meta: verified.length + ' di ' + t.fields.length + ' campi verificati', cls: 'skip' },
+        { label: 'Decisione: ' + o.label, date: fd(d.decided_at), meta: 'da ' + d.decided_by, cls: 'done final' }
+      ];
+      var open = s.tl === t.id;
+      return Object.assign({}, t, {
+        delay: Math.min(i, 8) * 45, outLabel: o.label, outCls: o.cls, decFmt: fd(d.decided_at), decBy: d.decided_by,
+        reasonText: d.reason ? '“' + d.reason + '”' : 'Nessuna motivazione registrata', reasonCls: d.reason ? '' : 'reason-none',
+        tlOpen: open, tlOpenStr: String(open), tlLabel: open ? 'Chiudi timeline' : 'Timeline',
+        toggleTl: function(){ self.setState({ tl: self.state.tl === t.id ? null : t.id }); },
+        steps: steps
+      });
+    });
+    var anyH = Object.keys(hf).some(function(k){ return hf[k] !== 'all'; });
+    var h = {
+      ready: ready, loading: loading, empty: empty, error: error,
+      f: hf, on: { period: setH('period'), outcome: setH('outcome'), buyer: setH('buyer'), cpv: setH('cpv'), value: setH('value'), score: setH('score') },
+      buyers: buyers.map(function(b){ return { v: b }; }),
+      items: hItems, filterEmpty: ready && hItems.length === 0, anyActive: ready && anyH,
+      reset: function(){ self.setState({ hist: { period: 'all', outcome: 'all', buyer: 'all', cpv: 'all', value: 'all', score: 'all' } }); }
+    };
+
+    // ---- Ricerca
+    var q = s.query.trim();
+    var toks = norm(q).split(/\s+/).filter(Boolean);
+    var results = toks.length ? all.filter(function(t){ return toks.every(function(k){ return t.hay.indexOf(k) >= 0; }); }).map(function(t, i){ return Object.assign({}, t, { delay: Math.min(i, 8) * 40 }); }) : [];
+    var search = {
+      items: results, has: results.length > 0, none: toks.length > 0 && results.length === 0,
+      countLabel: results.length === 1 ? '1 gara trovata' : results.length + ' gare trovate',
+      noneMsg: 'Nessuna gara trovata per ‘' + q + '’. Prova a rimuovere un filtro.'
+    };
+
+    // ---- Dettaglio
+    var dtRaw = s.detailId ? byId[s.detailId] : null;
+    var dt = null;
+    if (dtRaw) {
+      var ui = function(f){
+        var ver = f.verification_status === 'verified', editing = s.editing === f.key;
+        return Object.assign({}, f, {
+          cls: ver ? 'vf-ok' : 'vf-todo', badgeCls: ver ? 'b-green i-ok' : 'b-amber i-pending', badgeLabel: ver ? 'Verificato' : 'Da verificare',
+          monoCls: f.mono ? 'mono' : '', src: f.source_doc + ' · p. ' + f.source_page,
+          hasReviewer: !!f.reviewer, revLine: f.reviewer ? (f.corrected ? 'Corretto da ' : 'Verificato da ') + f.reviewer + ' · ' + fd(f.reviewed_at) : '',
+          editing: editing, notEditing: !editing, showActions: !editing, canConfirm: !ver,
+          inputId: 'vf-' + f.key, editValue: s.editValue,
+          onEditValue: function(e){ self.setState({ editValue: e.target.value }); },
+          confirm: function(){ self.setField(f.key, { status: 'verified', reviewer: ME, reviewed_at: TODAY }); },
+          edit: function(){ self.setState({ editing: f.key, editValue: f.value }); },
+          save: function(){ self.setField(f.key, { value: self.state.editValue, status: 'verified', reviewer: ME, reviewed_at: TODAY, corrected: true }); self.setState({ editing: null }); self.showToast('Correzione salvata'); },
+          cancel: function(){ self.setState({ editing: null }); }
+        });
+      };
+      var fl = dtRaw.fields || [];
+      var keyF = fl.filter(function(f){ return f.group === 'key'; }).map(ui);
+      var reqF = fl.filter(function(f){ return f.group === 'req'; }).map(ui);
+      var cnt = function(arr){ var v = arr.filter(function(f){ return f.verification_status === 'verified'; }).length; return v + '/' + arr.length + ' verificati'; };
+      var revd = fl.filter(function(f){ return f.verification_status === 'verified' && f.reviewer; }).sort(function(a, b){ return a.reviewed_at < b.reviewed_at ? 1 : -1; });
+      var footer;
+      if (!dtRaw.fields) footer = 'Report IA non ancora generato: i dati mostrati provengono dall’avviso TED.';
+      else if (!revd.length) footer = 'Contenuto generato con IA — non ancora revisionato';
+      else footer = 'Contenuto generato con IA — revisionato da ' + revd[0].reviewer + ', ' + fd(revd[0].reviewed_at) + (revd.length < fl.length ? ' · ' + revd.length + ' di ' + fl.length + ' campi verificati' : '');
+      var d0 = dtRaw.dec;
+      dt = Object.assign({}, dtRaw, {
+        hasReport: !!dtRaw.fields, noReport: !dtRaw.fields, summary: dtRaw.report ? dtRaw.report.summary : '',
+        keyFields: keyF, reqFields: reqF, keyCount: dtRaw.fields ? cnt(keyF) : 'dati TED', reqCount: cnt(reqF),
+        docs: dtRaw.documents.map(function(d){ return { name: d.name, url: d.url || PLATFORM, unavailable: d.status === 'unavailable', label: d.status === 'unavailable' ? 'Non accessibile' : 'Scaricato', cls: d.status === 'unavailable' ? 'b-gray i-none' : 'b-green i-ok' }; }),
+        docCount: dtRaw.documents.filter(function(d){ return d.status === 'downloaded'; }).length + '/' + dtRaw.documents.length + ' scaricati',
+        tedUrl: 'https://ted.europa.eu/it/notice/-/detail/' + dtRaw.publication_number,
+        hasDecision: !!d0, decLabel: d0 ? OUT[d0.status].label : '', decCls: d0 ? OUT[d0.status].cls : '',
+        decLine: d0 ? 'Decisa il ' + fd(d0.decided_at) + ' da ' + d0.decided_by + (d0.reason ? ' — ' + d0.reason : '') : '',
+        footer: footer
+      });
+    }
+    var decisionOpts = ['discarded','monitored','deepened','candidate'].map(function(k){
+      return { label: OUT[k].label, cls: OUT[k].cls, desc: OUT[k].desc, on: String(!!(dt && dt.dec && dt.dec.status === k)),
+        pick: function(){
+          var ds = Object.assign({}, self.state.decisions);
+          ds[s.detailId] = { status: k, reason: '', decided_at: TODAY, decided_by: ME };
+          self.setState({ decisions: ds, menu: false });
+          self.showToast('Decisione registrata: ' + OUT[k].label + ' · visibile in Storico decisioni');
+        } };
+    });
+
+    // ---- Tab & stato monitoraggio
+    var tabIds = ['oggi', 'watch', 'storico'];
+    var tabLabels = ['Oggi', 'In osservazione', 'Storico decisioni'];
+    var tabN = [ready ? today.length : '–', ready ? watchedAll.length : '–', ready ? decided.length : '–'];
+    var tabs = tabIds.map(function(id, i){ return { label: tabLabels[i], n: tabN[i], current: s.tab === id ? 'page' : 'false', go: function(){ self.setState({ tab: id, query: '', tl: null }); } }; });
+    var status = error ? { cls: 'st-err', label: 'Monitoraggio fallito alle 06:00' } : loading ? { cls: 'st-load', label: 'Aggiornamento in corso…' } : { cls: '', label: 'Ultimo aggiornamento: oggi alle 06:12' };
+    var tdy = pd(TODAY);
+    var searching = toks.length > 0;
+
+    return {
+      primary: primary, status: status, tabs: tabs, tabX: tabIds.indexOf(s.tab) * 100,
+      query: s.query, hasQuery: s.query.length > 0, searching: searching,
+      onSearch: function(e){ self.setState({ query: e.target.value }); },
+      clearSearch: function(){ self.setState({ query: '' }); },
+      showOggi: !searching && s.tab === 'oggi', showWatch: !searching && s.tab === 'watch', showHist: !searching && s.tab === 'storico',
+      todayLong: D_L[tdy.getDay()] + ' ' + tdy.getDate() + ' ' + M_L[tdy.getMonth()].toLowerCase() + ' ' + tdy.getFullYear(),
+      oggi: oggi, w: w, cal: cal, h: h, search: search,
+      skel: [0,1,2,3,4,5], skel3: [0,1,2],
+      retry: retry,
+      goWatch: function(){ self.setState({ tab: 'watch' }); }, goOggi: function(){ self.setState({ tab: 'oggi' }); },
+      hasDetail: !!dt, dt: dt || {},
+      closeDetail: function(){ self.setState({ detailId: null, menu: false, editing: null }); },
+      menuOpen: s.menu, menuOpenStr: String(s.menu), toggleMenu: function(){ self.setState({ menu: !self.state.menu }); },
+      decisionOpts: decisionOpts,
+      share: function(){
+        try { if (navigator.clipboard && dt) navigator.clipboard.writeText(dt.tedUrl); } catch (err) {}
+        self.showToast('Link alla gara copiato negli appunti');
+      },
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

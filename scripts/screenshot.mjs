@@ -1,0 +1,18 @@
+// Screenshot di controllo con Playwright.
+// Uso: node scripts/screenshot.mjs <url> <larghezza> <file.png> [--reduced-motion]
+import { chromium } from '@playwright/test';
+
+const [url = 'http://localhost:5173/oggi', width = '1440', out = 'screenshot.png'] = process.argv.slice(2);
+const reducedMotion = process.argv.includes('--reduced-motion') ? 'reduce' : 'no-preference';
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: Number(width), height: 900 }, reducedMotion });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+await page.goto(url, { waitUntil: 'networkidle' });
+await page.waitForTimeout(1200);
+await page.screenshot({ path: out, fullPage: true });
+const scrollX = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+console.log(JSON.stringify({ url: page.url(), out, horizontalScroll: scrollX, errors }));
+await browser.close();
