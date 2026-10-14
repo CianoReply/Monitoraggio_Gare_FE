@@ -1,0 +1,38 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #5F6670;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2E8B57;
+  box-shadow: 0 0 0 3px #E3F1E8;
+  transition: background-color 240ms ease-out, box-shadow 240ms ease-out;
+}
+
+.failed {
+  color: #A8261B;
+}
+
+.failed .dot {
+  background: #C4321F;
+  box-shadow: 0 0 0 3px #FBE3DF;
+  border-radius: 1px;
+}
+
+.running .dot {
+  background: #C98A12;
+  box-shadow: 0 0 0 3px #FBF0D9;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* Prima della risposta: occupa lo spazio senza annunciare uno stato non ancora noto */
+.pending {
+  visibility: hidden;
+}

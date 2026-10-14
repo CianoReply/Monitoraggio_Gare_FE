@@ -23,3 +23,8 @@ Punti in cui la specifica (`HANDOFF.md`) è ambigua o in conflitto con il protot
 | D17 | Orari della barra di stato | Il mock risponde `ok` alle 06:12, `failed`/`running` alle 06:00, prossimo giro domani alle 06:00. I testi "06:00" di §9 si leggono da `last_run_at` / `next_run_at` | Il §9 chiede che gli orari vengano dall'endpoint di stato |
 | D18 | Id dei campi del report | `f01` … `f11`, nell'ordine di `fieldsFor()` del prototipo | Il §6 aggiunge `id` senza indicarne il formato |
 | D19 | `watched_at` quando una gara viene rimossa e poi riaggiunta | Alla riaggiunta diventa la data di oggi; contrassegnare una gara già seguita non cambia la data | Prototipo (`setWatch` conserva `added_at` se la gara è già nella watchlist) |
+| D20 | Tab principali | Link (`<a href>`) e non `<button>` | Sono navigazione tra rotte: si possono aprire in una nuova scheda, e il §11 ammette `<a href>` |
+| D21 | Tab attivo durante la ricerca | Resta quello della sezione di partenza, che viene ricordata nello stato della navigazione. "Chiudi ricerca", "Torna alla sezione" e × riportano lì | Prototipo (`s.tab` non cambia mentre si cerca) con la rotta `/cerca` del §5 |
+| D22 | Conteggi dei tab con `?demo=vuoto` | "0" (numero reale); "–" durante il caricamento e in errore | Il §9 chiede "–" solo durante il caricamento; il prototipo mostrava "–" in ogni stato non normale, ma "0" è l'informazione corretta |
+| D23 | Barra di stato prima della risposta | Spazio riservato e invisibile, nessun testo provvisorio | Evita di mostrare uno stato non ancora noto e lo spostamento del layout |
+| D24 | Nome accessibile di chip e tab | Spazio tra etichetta e conteggio ("Tutte 6"), invisibile nel layout flex | Senza lo spazio i lettori di schermo leggevano "Tutte6" |

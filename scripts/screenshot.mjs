@@ -10,8 +10,8 @@ const page = await browser.newPage({ viewport: { width: Number(width), height: 9
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-await page.goto(url, { waitUntil: 'networkidle' });
-await page.waitForTimeout(1200);
+await page.goto(url, { waitUntil: 'load' });
+await page.waitForTimeout(Number(process.env.WAIT ?? 1600));
 await page.screenshot({ path: out, fullPage: true });
 const scrollX = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 console.log(JSON.stringify({ url: page.url(), out, horizontalScroll: scrollX, errors }));
