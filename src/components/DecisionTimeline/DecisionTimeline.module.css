@@ -1,0 +1,54 @@
+.tl {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 18px 4px 2px;
+  border-top: 1px solid #F0F0EB;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+  animation: secIn 240ms ease-out backwards;
+}
+
+.step {
+  display: flex;
+  gap: 10px;
+  position: relative;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #C9CBD0;
+  background: #fff;
+  flex: none;
+  margin-top: 5px;
+}
+
+.done .dot {
+  background: #2B2F36;
+  border-color: #2B2F36;
+}
+
+.final .dot {
+  background: var(--primary);
+  border-color: var(--primary);
+  border-radius: 3px;
+}
+
+.skip .label {
+  color: #8A8F98;
+}
+
+.label {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.meta {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #6B7280;
+}

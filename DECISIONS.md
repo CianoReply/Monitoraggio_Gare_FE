@@ -35,3 +35,6 @@ Punti in cui la specifica (`HANDOFF.md`) è ambigua o in conflitto con il protot
 | D29 | Filtri della pipeline | Stato della pagina, non nell'URL; il calendario mostra tutte le gare seguite, senza filtri | Prototipo (`wf` nello stato; i chip compaiono solo nella vista Pipeline) |
 | D30 | Eventi del calendario sotto 760px | Si vede solo il marcatore e il titolo viene tagliato dalla larghezza della cella (circa 40px a 390px); l'evento resta cliccabile e ha l'`aria-label` completo | Stesso CSS del prototipo (`.ev`, `.cal-day` a 76px). Limite segnalato: se serve leggibilità su mobile, va rivisto il design |
 | D31 | Legenda del calendario | Lista `<ul>` con etichetta "Legenda urgenza" | Stesso aspetto del prototipo, con una struttura che i lettori di schermo annunciano come elenco |
+| D32 | Riga dei metadati nella timeline | Data seguita da uno spazio e dal dettaglio ("3 ott 2026 n. 598041-2026", "8 ott 2026 da A. Rinaldi") | Prototipo (`<span class="mono">{{st.date}}</span> {{st.meta}}`); il "·" del §8.4 è descrittivo |
+| D33 | Titoli delle voci dello storico | `h2` (il prototipo usa `h3`) | Gerarchia dei titoli, come D25 |
+| D34 | Timeline e `aria-controls` | Il bottone "Timeline" ha `aria-expanded` e, quando la timeline è aperta, `aria-controls` che punta alla lista dei passi | Collega il bottone al contenuto che mostra (§11) |
