@@ -49,3 +49,7 @@ Punti in cui la specifica (`HANDOFF.md`) è ambigua o in conflitto con il protot
 | D43 | Correzione di un campo | Invio salva, Esc annulla; il focus va all'input all'apertura e torna a "Correggi" alla chiusura | Uso da tastiera (§11) |
 | D44 | Ricerca in attesa di risposta | Intestazione visibile subito; il conteggio e le card compaiono all'arrivo dei risultati. Durante le ricerche successive restano i risultati precedenti finché arrivano i nuovi | Il prototipo filtra in locale e non ha uno stato di caricamento per la ricerca; così si evitano sfarfallii digitando |
 | D45 | Ordine dei risultati | Quello delle gare nell'API (fixture t01…t13) | Prototipo (`all.filter`) |
+| D46 | Contrasto della descrizione e del messaggio vuoto delle lane | `#5F6670` invece di `#6B7280` del prototipo | Sul fondo `#F2F2EE` il valore originale dà 4.28:1, sotto la soglia AA che axe segnala; `#5F6670` (5.2:1) è un grigio già presente nel prototipo |
+| D47 | Numero dei giorni fuori mese nel calendario | `#71767E` invece di `#B9BCC2` | Il valore originale su bianco non raggiunge 4.5:1. Resta più chiaro dei giorni del mese (`#4B5563`) e la cella fuori mese non ha fondo, quindi la differenza si vede ancora |
+| D48 | Contenitori di caricamento | `role="status"` con `aria-busy` e `aria-label` | Un `aria-label` su un `div` senza ruolo non è valido (axe `aria-prohibited-attr`); così il caricamento viene anche annunciato |
+| D49 | Elemento del pannello di dettaglio | `<div role="dialog">` invece di `<aside>` | Il ruolo `dialog` non è ammesso su `<aside>` (axe `aria-allowed-role`) |

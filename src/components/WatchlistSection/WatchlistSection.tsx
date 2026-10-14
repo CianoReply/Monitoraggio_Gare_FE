@@ -38,7 +38,7 @@ export function WatchlistSection({ lanes, onOpen, onMark, onRemove }: WatchlistS
 /** Caricamento: 3 lane con 2 skeleton card ciascuna. */
 export function WatchlistSectionSkeleton() {
   return (
-    <div className={styles.pipeline} aria-busy="true" aria-label="Caricamento gare in osservazione">
+    <div className={styles.pipeline} role="status" aria-busy="true" aria-label="Caricamento gare in osservazione">
       {[0, 1, 2].map((k) => (
         <WatchlistLaneSkeleton key={k} />
       ))}

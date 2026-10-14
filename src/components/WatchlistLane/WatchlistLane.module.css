@@ -27,7 +27,7 @@
 .desc {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #6B7280;
+  color: #5F6670; /* prototipo #6B7280: 4.28:1 su #F2F2EE, sotto soglia AA */
 }
 
 .n {
@@ -46,7 +46,7 @@
   padding: 22px 12px;
   text-align: center;
   font-size: 13px;
-  color: #6B7280;
+  color: #5F6670; /* contrasto AA sul fondo della lane */
   border: 1px dashed #DCDCD5;
   border-radius: 16px;
 }

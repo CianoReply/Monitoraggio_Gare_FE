@@ -38,7 +38,7 @@ export function TodayPage() {
       <DailyDigestHeader />
 
       {query.isPending && (
-        <div aria-busy="true" aria-label="Caricamento del resoconto">
+        <div role="status" aria-busy="true" aria-label="Caricamento del resoconto">
           <Skeleton height={30} width="min(640px, 100%)" style={{ marginBottom: 26 }} />
           <div className={styles.skelChips}>
             {[84, 112, 120, 116].map((w) => (

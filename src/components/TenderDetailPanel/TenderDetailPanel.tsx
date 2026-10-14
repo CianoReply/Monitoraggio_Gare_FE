@@ -37,7 +37,7 @@ export function TenderDetailPanel() {
 }
 
 function PanelDialog({ tender: t, onClose }: { tender: Tender; onClose: () => void }) {
-  const panel = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   useDialogFocus(panel, onClose);
 
   const today = useToday();
@@ -73,7 +73,7 @@ function PanelDialog({ tender: t, onClose }: { tender: Tender; onClose: () => vo
   return (
     <>
       <button type="button" className={styles.scrim} aria-label="Chiudi dettaglio" tabIndex={-1} onClick={onClose} />
-      <aside ref={panel} className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="detail-title" tabIndex={-1}>
+      <div ref={panel} className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="detail-title" tabIndex={-1}>
         <header className={styles.head}>
           <div className={styles.top}>
             <p className={styles.buyer}>
@@ -190,7 +190,7 @@ function PanelDialog({ tender: t, onClose }: { tender: Tender; onClose: () => vo
         </div>
 
         <ReportFooter report={report} />
-      </aside>
+      </div>
     </>
   );
 }

@@ -34,7 +34,7 @@
 }
 
 .out .n {
-  color: #B9BCC2;
+  color: #71767E; /* prototipo #B9BCC2: contrasto insufficiente su bianco */
 }
 
 .today {

@@ -31,7 +31,7 @@ export function DecisionHistoryList({ tenders, onOpen }: DecisionHistoryListProp
 /** Caricamento: 3 righe skeleton. */
 export function DecisionHistoryListSkeleton() {
   return (
-    <div className={styles.list} aria-busy="true" aria-label="Caricamento storico">
+    <div className={styles.list} role="status" aria-busy="true" aria-label="Caricamento storico">
       {[0, 1, 2].map((k) => (
         <SkeletonCard key={k} variant="history" />
       ))}
