@@ -1,0 +1,139 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Dettaglio gara (§8.5)', () => {
+  test('si apre come pannello sopra la lista con URL condivisibile; Esc chiude e il focus torna al bottone', async ({ page }) => {
+    await page.goto('/oggi');
+    const openBtn = page.locator('article').first().getByRole('button', { name: 'Apri dettaglio' });
+    await openBtn.click();
+    await expect(page).toHaveURL(/\/oggi\/gara\/t01$/);
+    const dialog = page.getByRole('dialog', { name: /Servizi di sviluppo e manutenzione applicativa/ });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toBeFocused();
+    await expect(page.locator('article')).toHaveCount(6); // la lista resta sotto
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/oggi$/);
+    await expect(openBtn).toBeFocused();
+  });
+
+  test('il focus resta intrappolato nel pannello', async ({ page }) => {
+    await page.goto('/oggi');
+    await page.locator('article').nth(1).getByRole('button', { name: 'Apri dettaglio' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeFocused();
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    }
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Shift+Tab');
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    }
+  });
+
+  test('velo e bottone × chiudono', async ({ page }) => {
+    await page.goto('/oggi/gara/t03');
+    await page.getByRole('dialog').getByRole('button', { name: 'Chiudi dettaglio' }).click();
+    await expect(page).toHaveURL(/\/oggi$/);
+    await page.goto('/storico/gara/t11');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.mouse.click(50, 500); // sul velo
+    await expect(page).toHaveURL(/\/storico$/);
+  });
+
+  test('URL diretto: il pannello si apre sopra la sezione indicata', async ({ page }) => {
+    await page.goto('/osservazione/gara/t09');
+    await expect(page.getByRole('dialog')).toContainText('Servizi di data management');
+    await expect(page.getByRole('heading', { name: 'Gare in osservazione' })).toBeAttached();
+    await expect(page.getByRole('dialog')).toContainText('Decisa il');
+    await expect(page.getByRole('dialog')).toContainText('— Ambito BI coerente');
+  });
+
+  test('metadati, link TED, documenti e conteggi', async ({ page }) => {
+    await page.goto('/oggi/gara/t01');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('N. TED 612408-2026');
+    await expect(dialog).toContainText('CPV 72200000, 72260000');
+    await expect(dialog.getByRole('link', { name: /Apri su TED/ })).toHaveAttribute('href', 'https://ted.europa.eu/it/notice/-/detail/612408-2026');
+    await expect(dialog.getByRole('link', { name: /Apri su TED/ })).toHaveAttribute('target', '_blank');
+    await expect(dialog).toContainText('2/6 verificati');
+    await expect(dialog).toContainText('0/5 verificati');
+    await expect(dialog).toContainText('3/4 scaricati');
+    await expect(dialog.getByRole('link', { name: /Piattaforma dell’ente/ })).toHaveAttribute('href', 'https://piattaforma-ente.example.it/gare');
+    await expect(dialog.locator('footer')).toHaveText(/Contenuto generato con IA — revisionato da L\. Gatti, .* · 2 di 11 campi verificati/);
+  });
+
+  test('confermando o correggendo tutti i campi il report diventa verificato ovunque', async ({ page }) => {
+    await page.goto('/oggi');
+    await page.locator('article').filter({ hasText: 'Servizi di connettività' }).getByRole('button', { name: 'Apri dettaglio' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Report da verificare')).toBeVisible();
+    // una correzione…
+    await dialog.getByRole('button', { name: 'Correggi' }).nth(2).click();
+    const input = dialog.getByLabel('Valore corretto per Sopralluogo');
+    await expect(input).toBeFocused();
+    await input.fill('Obbligatorio, su appuntamento');
+    await dialog.getByRole('button', { name: 'Salva correzione' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Correzione salvata' })).toBeVisible();
+    await expect(dialog).toContainText('Obbligatorio, su appuntamento');
+    await expect(dialog).toContainText(/Corretto da F\. Ciano · /);
+    // …e tutte le conferme
+    const confirmBtns = dialog.getByRole('button', { name: 'Conferma campo' });
+    while ((await confirmBtns.count()) > 0) await confirmBtns.first().click();
+    await expect(dialog.getByText('Report verificato')).toBeVisible();
+    await expect(dialog).toContainText('6/6 verificati');
+    await expect(dialog).toContainText('5/5 verificati');
+    // tutti verificati: revisore e data della revisione più recente, senza "· N di 11" (a parità di data vince il primo, come nel prototipo)
+    await expect(dialog.locator('footer')).toHaveText(/^Contenuto generato con IA — revisionato da [A-Z]\. \w+, \d+ \w+ \d{4}$/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('article').filter({ hasText: 'Servizi di connettività' })).toContainText('Report verificato');
+    await expect(page.getByRole('button', { name: 'Da verificare 1' })).toBeVisible();
+  });
+
+  test('Esc durante una correzione annulla solo la modifica', async ({ page }) => {
+    await page.goto('/oggi/gara/t01');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Correggi' }).first().click();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Salva correzione' })).toHaveCount(0);
+  });
+
+  test('una decisione dal dettaglio compare subito in Storico', async ({ page }) => {
+    await page.goto('/oggi/gara/t03');
+    const dialog = page.getByRole('dialog');
+    const trigger = dialog.getByRole('button', { name: 'Contrassegna decisione' });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const menu = dialog.getByRole('group', { name: 'Decisione' });
+    await expect(menu.getByRole('button')).toHaveCount(4);
+    await expect(menu).toContainText('Prepariamo l’offerta');
+    await menu.getByRole('button', { name: /Candidata/ }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Decisione registrata: Candidata · visibile in Storico decisioni' })).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toBeFocused();
+    await expect(dialog).toContainText('Decisa il');
+    await trigger.click();
+    await expect(menu.getByRole('button', { name: /Candidata/ })).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape'); // chiude il menu, non il pannello
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: /Storico decisioni/ }).click();
+    await expect(page.getByRole('link', { name: 'Storico decisioni 5' })).toBeVisible();
+    const first = page.locator('main section > ol > li').first();
+    await expect(first).toContainText('Servizi di cybersecurity e SOC');
+    await expect(first).toContainText('Candidata');
+    await expect(first).toContainText('Nessuna motivazione registrata');
+  });
+
+  test('"Tieni d’occhio" e "Condividi"', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/oggi/gara/t05');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Tieni d’occhio' }).click();
+    await expect(dialog.getByRole('button', { name: 'In osservazione' })).toHaveAttribute('aria-pressed', 'true');
+    await dialog.getByRole('button', { name: 'Condividi' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Link alla gara copiato negli appunti' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:5173/oggi/gara/t05');
+  });
+});

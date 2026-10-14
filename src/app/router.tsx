@@ -5,8 +5,9 @@ import { TodayPage } from '../pages/TodayPage';
 import { WatchlistPage } from '../pages/WatchlistPage';
 import { HistoryPage } from '../pages/HistoryPage';
 import { SearchResultsPage } from '../pages/SearchResultsPage';
+import { TenderDetailPanel } from '../components/TenderDetailPanel/TenderDetailPanel';
 
-const detail = { path: 'gara/:id', element: null };
+const detail = { path: 'gara/:id', element: <TenderDetailPanel /> };
 
 export const router = createBrowserRouter([
   {

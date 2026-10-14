@@ -1,0 +1,25 @@
+.docs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid #EAEAE4;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.name {
+  flex: 1 1 220px;
+  font-size: 14px;
+  min-width: 0;
+}

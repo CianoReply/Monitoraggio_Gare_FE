@@ -1,0 +1,100 @@
+.vf {
+  background: #fff;
+  border: 1px solid #EAEAE4;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 260ms ease-out;
+}
+
+.todo {
+  border-color: #F0DDB4;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6B7280;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.value {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.value:global(.data) {
+  font-weight: 500;
+}
+
+.src {
+  margin: 0;
+  font-size: 12px;
+  color: #4B5563;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rev {
+  margin: 0;
+  font-size: 12px;
+  color: #1C6640;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input {
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.editActions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Riquadri con i dati dell'avviso TED (gara senza report) */
+.ted {
+  background: #fff;
+  border: 1px solid #EAEAE4;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.ted p {
+  margin: 0;
+}

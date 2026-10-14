@@ -1,0 +1,159 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(23, 24, 26, .26);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  animation: fadeIn 220ms ease-out;
+}
+
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  width: min(800px, 94vw);
+  background: #FAFAF8;
+  overflow-y: auto;
+  border-radius: 24px 0 0 24px;
+  box-shadow: -30px 0 60px -36px rgba(23, 24, 26, .45);
+  animation: panelIn 300ms cubic-bezier(.2, .7, .2, 1);
+  color: #17181A;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.head {
+  background: #fff;
+  padding: 24px 36px 22px;
+  border-bottom: 1px solid #EEEEE9;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.buyer {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4B5563;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.title {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.28;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  text-wrap: pretty;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: #4B5563;
+}
+
+.meta :global(.data) {
+  color: #2B2F36;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.decision {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #4B5563;
+}
+
+.body {
+  padding: 8px 36px 8px;
+}
+
+.sec {
+  padding: 22px 0 6px;
+}
+
+.secHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.secHead h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.count {
+  font-size: 12px;
+  color: #6B7280;
+}
+
+.summary {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #17181A;
+  background: #fff;
+  border: 1px solid #EAEAE4;
+  border-radius: 20px;
+  padding: 22px 24px;
+  text-wrap: pretty;
+}
+
+.summaryEmpty {
+  font-size: 15px;
+  color: #4B5563;
+  border-style: dashed;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 12px;
+}
+
+.tedFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .head,
+  .body {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

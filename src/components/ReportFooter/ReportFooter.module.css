@@ -1,0 +1,22 @@
+.foot {
+  margin: 22px 36px 36px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #F2F2EE;
+  font-size: 13px;
+  color: #4B5563;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.foot svg {
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .foot {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}

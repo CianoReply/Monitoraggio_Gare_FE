@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { IconCheck } from '../icons';
 import styles from './Toast.module.css';
 import { TOAST_DURATION_MS, ToastContext } from './toastContext';
@@ -28,7 +29,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      {toast && <Toast key={toast.id} message={toast.message} />}
+      {/* In un portale su body: resta annunciato anche quando il pannello di dettaglio rende inerte #root */}
+      {toast && createPortal(<Toast key={toast.id} message={toast.message} />, document.body)}
     </ToastContext.Provider>
   );
 }

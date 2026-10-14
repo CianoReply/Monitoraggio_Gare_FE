@@ -38,3 +38,12 @@ Punti in cui la specifica (`HANDOFF.md`) è ambigua o in conflitto con il protot
 | D32 | Riga dei metadati nella timeline | Data seguita da uno spazio e dal dettaglio ("3 ott 2026 n. 598041-2026", "8 ott 2026 da A. Rinaldi") | Prototipo (`<span class="mono">{{st.date}}</span> {{st.meta}}`); il "·" del §8.4 è descrittivo |
 | D33 | Titoli delle voci dello storico | `h2` (il prototipo usa `h3`) | Gerarchia dei titoli, come D25 |
 | D34 | Timeline e `aria-controls` | Il bottone "Timeline" ha `aria-expanded` e, quando la timeline è aperta, `aria-controls` che punta alla lista dei passi | Collega il bottone al contenuto che mostra (§11) |
+| D35 | Pannello di dettaglio | `role="dialog"` con `aria-modal`, in un portale su `body`; mentre è aperto `#root` diventa `inert`; il velo è un `<button aria-label="Chiudi dettaglio">` fuori dall'ordine di tabulazione (c'è già il bottone ×) | §8.5 e §11; `inert` impedisce a tastiera e lettori di schermo di raggiungere la lista sotto |
+| D36 | Toast con il pannello aperto | Anche il Toast va in un portale su `body` | Altrimenti, dentro `#root` reso inerte, non verrebbe annunciato |
+| D37 | Tasto Esc | Chiude prima il menu decisione o la correzione in corso, poi il pannello | Evita di perdere una correzione o di chiudere il pannello per sbaglio |
+| D38 | Menu decisione da tastiera | All'apertura il focus va alla voce attuale (o alla prima); frecce ↑/↓ per muoversi; dopo la scelta il focus torna al bottone | Il §11 chiede che tutta l'interfaccia sia usabile da tastiera; il prototipo non lo specifica |
+| D39 | Dettaglio di una gara inesistente | Il pannello non si apre e si torna alla lista sottostante | Il §8.5 non prevede uno stato di errore per il dettaglio |
+| D40 | Apertura immediata del dettaglio | Si mostra subito la copia della gara già presente nelle liste, poi la si aggiorna con `GET /tenders/:id` | Nel prototipo il pannello è istantaneo |
+| D41 | Footer "revisionato da" a parità di data | `reviewed_at` è una data senza ora: con più revisioni nello stesso giorno vince la prima trovata | Stesso ordinamento del prototipo (`revd.sort` sulla data). Se il backend fornirà data e ora, l'ordinamento sarà esatto |
+| D42 | Link esterni (TED, piattaforma dell'ente) | Testo nascosto per i lettori di schermo "(si apre in una nuova scheda)" e `rel="noopener noreferrer"` | Accessibilità e sicurezza, senza cambiare l'aspetto |
+| D43 | Correzione di un campo | Invio salva, Esc annulla; il focus va all'input all'apertura e torna a "Correggi" alla chiusura | Uso da tastiera (§11) |

@@ -109,3 +109,8 @@ export function applyFieldUpdateToTender<T extends { report: Report | null; repo
   const report = applyFieldUpdate(t.report, fieldId, update, reviewer, today);
   return { ...t, report, report_status: deriveReportStatus(report) };
 }
+
+/** Documenti di gara: "N/M scaricati". */
+export function documentCountLabel(docs: { status: 'downloaded' | 'unavailable' }[]): string {
+  return `${docs.filter((d) => d.status === 'downloaded').length}/${docs.length} scaricati`;
+}
