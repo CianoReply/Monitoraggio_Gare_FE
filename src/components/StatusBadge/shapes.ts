@@ -39,3 +39,8 @@ export function badgeClass(tone: Tone, shape: Shape): string {
 export function standaloneShapeClass(tone: Tone, shape: Shape): string {
   return `${styles.shape} ${SHAPE_TONE[tone]} ${SHAPE_CLASS[shape]}`;
 }
+
+/** Solo il colore del testo del tono (legenda del calendario). */
+export function toneTextClass(tone: Tone): string {
+  return SHAPE_TONE[tone];
+}
