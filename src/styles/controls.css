@@ -1,0 +1,121 @@
+/* Bottoni condivisi da tutte le schermate — classi .btn* del prototipo (valori esatti). */
+.btn {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out, color 200ms ease-out;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff !important;
+}
+
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--primary) 86%, black);
+}
+
+.btn-ghost {
+  background: #fff;
+  border-color: #E2E2DC;
+  color: #2B2F36;
+}
+
+.btn-ghost:hover {
+  border-color: #C6C6BF;
+}
+
+.btn-ghost[aria-pressed='true'] {
+  background: #FBF0DA;
+  border-color: #F0D6A2;
+  color: #875000;
+}
+
+.btn-quiet {
+  background: transparent;
+  color: #4B5563;
+  padding: 0 12px;
+}
+
+.btn-quiet:hover {
+  background: #F2F2EE;
+  color: #17181A;
+}
+
+/* Bottoni piccoli (campi di verifica) */
+.btn-s {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #E2E2DC;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2B2F36;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+
+.btn-s:hover {
+  border-color: #C6C6BF;
+}
+
+.btn-s-ok {
+  background: #E6F2EA;
+  border-color: #CBE3D3;
+  color: #1C6640;
+}
+
+.btn-s-ok:hover {
+  background: #D9ECDF;
+  border-color: #B7D8C2;
+}
+
+.btn-s-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff !important;
+}
+
+/* Bottone con sola icona */
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #E2E2DC;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #2B2F36;
+  transition: border-color 200ms ease-out, background-color 200ms ease-out;
+}
+
+.icon-btn:hover {
+  border-color: #C6C6BF;
+}
+
+/* Link esterno ("Apri su TED ↗", "Piattaforma dell'ente ↗") */
+.ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ext:hover {
+  text-decoration: underline;
+}
