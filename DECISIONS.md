@@ -28,3 +28,6 @@ Punti in cui la specifica (`HANDOFF.md`) è ambigua o in conflitto con il protot
 | D22 | Conteggi dei tab con `?demo=vuoto` | "0" (numero reale); "–" durante il caricamento e in errore | Il §9 chiede "–" solo durante il caricamento; il prototipo mostrava "–" in ogni stato non normale, ma "0" è l'informazione corretta |
 | D23 | Barra di stato prima della risposta | Spazio riservato e invisibile, nessun testo provvisorio | Evita di mostrare uno stato non ancora noto e lo spostamento del layout |
 | D24 | Nome accessibile di chip e tab | Spazio tra etichetta e conteggio ("Tutte 6"), invisibile nel layout flex | Senza lo spazio i lettori di schermo leggevano "Tutte6" |
+| D25 | Livello dei titoli delle card | `h2` nelle griglie (Oggi, Ricerca), `h3` dentro le lane (che hanno già un `h2`) | Il prototipo usa sempre `h3` sotto l'`h1` di pagina: si salterebbe un livello, cosa che axe segnala (`heading-order`) |
+| D26 | Filtro attivo di Oggi | Stato della pagina, conservato mentre si apre e si chiude il dettaglio (la lista resta montata); si azzera cambiando sezione | Prototipo (`todayFilter` nello stato); il §5 non lo mette nell'URL |
+| D27 | Ritardo d'ingresso delle card | 45 ms × indice (max 8) in Oggi; 40 ms nelle lane e nella ricerca | Prototipo (`delay` di Oggi, delle lane e della ricerca); il tetto di 8 elementi viene dal §10 |

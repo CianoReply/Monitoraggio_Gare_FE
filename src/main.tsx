@@ -7,6 +7,7 @@ import { USE_MOCKS } from './api/client';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/controls.css';
+import './styles/page.css';
 import './styles/animations.css';
 
 async function enableMocks(): Promise<void> {

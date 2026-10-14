@@ -2,9 +2,10 @@
 import type { DecisionInput, MonitoringStatus, ReportFieldUpdate, Tender, TenderListQuery, WatchStatus } from '../api/types';
 import { CURRENT_USER } from '../app/useCurrentUser';
 import { addDays } from '../domain/dates';
-import { applyFieldUpdate, deriveReportStatus } from '../domain/report';
+import { applyDecision } from '../domain/history';
+import { applyFieldUpdateToTender } from '../domain/report';
 import { searchTenders } from '../domain/search';
-import { isActiveWatch, selectActiveWatch } from '../domain/watchlist';
+import { applyWatchStatus, selectActiveWatch } from '../domain/watchlist';
 import { buildTenders } from './fixtures/tenders';
 
 export type DemoState = 'normale' | 'caricamento' | 'vuoto' | 'errore';
@@ -27,19 +28,20 @@ export class MockDb {
     return structuredClone(v);
   }
 
+  private find(id: string): Tender | undefined {
+    return this.tenders.find((x) => x.id === id);
+  }
+
   private replace(next: Tender): Tender {
     this.tenders = this.tenders.map((t) => (t.id === next.id ? next : t));
     return this.clone(next);
   }
 
   status(demo: DemoState): MonitoringStatus {
-    if (demo === 'errore') {
-      return { state: 'failed', last_run_at: `${this.today}T06:00`, next_run_at: `${addDays(this.today, 1)}T06:00` };
-    }
-    if (demo === 'caricamento') {
-      return { state: 'running', last_run_at: `${this.today}T06:00`, next_run_at: `${addDays(this.today, 1)}T06:00` };
-    }
-    return { state: 'ok', last_run_at: `${this.today}T06:12`, next_run_at: `${addDays(this.today, 1)}T06:00` };
+    const next = `${addDays(this.today, 1)}T06:00`;
+    if (demo === 'errore') return { state: 'failed', last_run_at: `${this.today}T06:00`, next_run_at: next };
+    if (demo === 'caricamento') return { state: 'running', last_run_at: `${this.today}T06:00`, next_run_at: next };
+    return { state: 'ok', last_run_at: `${this.today}T06:12`, next_run_at: next };
   }
 
   list(query: TenderListQuery): Tender[] {
@@ -51,7 +53,7 @@ export class MockDb {
   }
 
   get(id: string): Tender | null {
-    const t = this.tenders.find((x) => x.id === id);
+    const t = this.find(id);
     return t ? this.clone(t) : null;
   }
 
@@ -60,32 +62,19 @@ export class MockDb {
   }
 
   setWatch(id: string, status: WatchStatus): Tender | null {
-    const t = this.tenders.find((x) => x.id === id);
-    if (!t) return null;
-    const wasActive = isActiveWatch(t, this.today);
-    const becomesActive = status !== 'none';
-    return this.replace({
-      ...t,
-      watch_status: status,
-      // la data di aggiunta resta quella originale finché la gara non esce dall'osservazione
-      watched_at: becomesActive && !wasActive ? this.today : t.watched_at,
-    });
+    const t = this.find(id);
+    return t ? this.replace(applyWatchStatus(t, status, this.today)) : null;
   }
 
   setDecision(id: string, input: DecisionInput): Tender | null {
-    const t = this.tenders.find((x) => x.id === id);
-    if (!t) return null;
-    return this.replace({
-      ...t,
-      decision: { status: input.status, reason: input.reason ?? '', decided_at: this.today, decided_by: CURRENT_USER.name },
-    });
+    const t = this.find(id);
+    return t ? this.replace(applyDecision(t, input.status, input.reason ?? '', CURRENT_USER.name, this.today)) : null;
   }
 
   updateField(id: string, fieldId: string, update: ReportFieldUpdate): Tender | null | 'no-field' {
-    const t = this.tenders.find((x) => x.id === id);
+    const t = this.find(id);
     if (!t) return null;
     if (!t.report || !t.report.fields.some((f) => f.id === fieldId)) return 'no-field';
-    const report = applyFieldUpdate(t.report, fieldId, update, CURRENT_USER.name, this.today);
-    return this.replace({ ...t, report, report_status: deriveReportStatus(report) });
+    return this.replace(applyFieldUpdateToTender(t, fieldId, update, CURRENT_USER.name, this.today));
   }
 }

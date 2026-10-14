@@ -55,5 +55,6 @@ a:hover {
 .wrap {
   max-width: var(--container);
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }

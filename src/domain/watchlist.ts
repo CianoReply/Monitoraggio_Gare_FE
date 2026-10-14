@@ -120,3 +120,16 @@ export const WATCH_MARKS: { id: WatchMark; label: string }[] = [
 export function toggleMark(current: WatchStatus, mark: WatchMark): WatchStatus {
   return current === mark ? 'watching' : mark;
 }
+
+/**
+ * Applica un nuovo stato di osservazione. Aggiungendo una gara non seguita, la data di
+ * aggiunta diventa oggi; contrassegnare una gara già seguita non la cambia.
+ */
+export function applyWatchStatus(t: Tender, status: WatchStatus, today: string): Tender {
+  const becomesActive = status !== 'none';
+  return {
+    ...t,
+    watch_status: status,
+    watched_at: becomesActive && !isActiveWatch(t, today) ? today : t.watched_at,
+  };
+}

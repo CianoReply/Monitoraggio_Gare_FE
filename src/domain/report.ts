@@ -96,3 +96,16 @@ export function applyFieldUpdate(
     }),
   };
 }
+
+/** Applica conferma/correzione a una gara e ricalcola lo stato del report. */
+export function applyFieldUpdateToTender<T extends { report: Report | null; report_status: ReportStatus }>(
+  t: T,
+  fieldId: string,
+  update: ReportFieldUpdate,
+  reviewer: string,
+  today: string,
+): T {
+  if (!t.report) return t;
+  const report = applyFieldUpdate(t.report, fieldId, update, reviewer, today);
+  return { ...t, report, report_status: deriveReportStatus(report) };
+}

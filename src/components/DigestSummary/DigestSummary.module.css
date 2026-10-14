@@ -1,0 +1,48 @@
+.digest {
+  margin: 0 0 22px;
+  font-size: 22px;
+  line-height: 1.55;
+  font-weight: 600;
+  color: #3A3F47;
+  max-width: 860px;
+  text-wrap: pretty;
+}
+
+.dg {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  font: inherit;
+  font-weight: 800;
+  color: #17181A;
+  cursor: pointer;
+  border-bottom: 2px solid #E4E4DE;
+  border-radius: 0;
+  transition: border-color 200ms ease-out;
+}
+
+.dg:hover {
+  border-color: #17181A;
+}
+
+.dg :global(.data) {
+  font-weight: 500;
+}
+
+.rel {
+  border-bottom-color: color-mix(in srgb, var(--primary) 35%, white);
+}
+
+.urg {
+  color: #A8261B;
+  border-bottom-color: #F2C6BF;
+}
+
+@media (max-width: 760px) {
+  .digest {
+    font-size: 19px;
+  }
+}

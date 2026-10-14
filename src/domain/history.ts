@@ -197,3 +197,8 @@ export function timelineSteps(t: Tender): TimelineStep[] {
 export function reasonText(reason: string): { text: string; missing: boolean } {
   return reason ? { text: `“${reason}”`, missing: false } : { text: 'Nessuna motivazione registrata', missing: true };
 }
+
+/** Registra una decisione (data oggi, utente corrente). */
+export function applyDecision(t: Tender, status: DecisionStatus, reason: string, user: string, today: string): Tender {
+  return { ...t, decision: { status, reason, decided_at: today, decided_by: user } };
+}
