@@ -14,6 +14,7 @@ export interface StatusMeta {
 }
 
 export function urgencyLabel(days: number): string {
+  if (!Number.isFinite(days)) return 'Scadenza non indicata';
   if (days < 0) return 'Scaduta';
   if (days === 0) return 'Scade oggi';
   if (days === 1) return 'Scade domani';
@@ -22,6 +23,7 @@ export function urgencyLabel(days: number): string {
 
 /** Rosso/triangolo fino a 3 giorni (scadute comprese), ambra/rombo 4–7, grigio/trattino oltre. */
 export function urgencyTone(days: number): Pick<StatusMeta, 'tone' | 'shape'> {
+  if (!Number.isFinite(days)) return { tone: 'gray', shape: 'none' };
   if (days <= 3) return { tone: 'red', shape: 'warn' };
   if (days <= 7) return { tone: 'amber', shape: 'clock' };
   return { tone: 'gray', shape: 'cal' };
@@ -31,7 +33,7 @@ export function urgency(days: number): StatusMeta {
   return { label: urgencyLabel(days), ...urgencyTone(days) };
 }
 
-export function deadlineUrgency(deadline: string, today: string): StatusMeta {
+export function deadlineUrgency(deadline: string | null, today: string): StatusMeta {
   return urgency(daysLeft(deadline, today));
 }
 

@@ -28,7 +28,7 @@ export interface WatchFilterDef {
 export const WATCH_FILTERS: WatchFilterDef[] = [
   { id: 'd7', label: 'Scadenza entro 7 giorni', test: (t, today) => daysLeft(t.submission_deadline, today) <= 7 },
   { id: 's4', label: 'Punteggio 4–5', test: (t) => t.relevance_score >= 4 },
-  { id: 'v1', label: 'Importo oltre € 1 M', test: (t) => t.estimated_value >= 1_000_000 },
+  { id: 'v1', label: 'Importo oltre € 1 M', test: (t) => (t.estimated_value ?? 0) >= 1_000_000 },
   { id: 'ver', label: 'Report verificato', test: (t) => deriveReportStatus(t.report) === 'verified' },
   { id: 'rev', label: 'Report da verificare', test: (t) => deriveReportStatus(t.report) !== 'verified' },
 ];

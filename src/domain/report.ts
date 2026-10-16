@@ -57,9 +57,9 @@ export function reviewLine(field: ReportField): string | null {
   return `${field.corrected ? 'Corretto da' : 'Verificato da'} ${field.reviewer} · ${formatDate(field.reviewed_at)}`;
 }
 
-/** Fonte del campo: "{documento} · p. {pagina}". */
+/** Fonte del campo: "{documento} · p. {pagina}"; solo il documento se la pagina manca. */
 export function fieldSource(field: ReportField): string {
-  return `${field.source_doc} · p. ${field.source_page}`;
+  return field.source_page === null ? field.source_doc : `${field.source_doc} · p. ${field.source_page}`;
 }
 
 /** Campi il cui valore è una data o un importo: mostrati in Ubuntu. */

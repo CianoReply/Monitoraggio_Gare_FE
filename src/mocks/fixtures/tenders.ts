@@ -190,7 +190,7 @@ export function buildTenders(today: string): Tender[] {
     const shifted: Seed = {
       ...s,
       publication_date: d(s.publication_date),
-      submission_deadline: d(s.submission_deadline),
+      submission_deadline: s.submission_deadline === null ? null : d(s.submission_deadline),
       watched_at: s.watched_at ? d(s.watched_at) : null,
       decision: s.decision ? { ...s.decision, decided_at: d(s.decision.decided_at) } : null,
       documents: s.documents.map((doc) => ({ ...doc })),

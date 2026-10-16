@@ -93,9 +93,10 @@ function matches(t: Tender, f: HistoryFilters, today: string): boolean {
   if (f.buyer !== 'all' && t.buyer_name !== f.buyer) return false;
   if (f.cpv !== 'all' && !t.cpv_codes.some((c) => c.startsWith(f.cpv))) return false;
   const v = t.estimated_value;
-  if (f.value === 'lt' && v > 250_000) return false;
-  if (f.value === 'mid' && (v <= 250_000 || v > 1_000_000)) return false;
-  if (f.value === 'gt' && v <= 1_000_000) return false;
+  if (f.value !== 'all' && v === null) return false; // senza importo: esclusa dai filtri per importo
+  if (v !== null && f.value === 'lt' && v > 250_000) return false;
+  if (v !== null && f.value === 'mid' && (v <= 250_000 || v > 1_000_000)) return false;
+  if (v !== null && f.value === 'gt' && v <= 1_000_000) return false;
   const s = t.relevance_score;
   if (f.score === '4' && s < 4) return false;
   if (f.score === '3' && s !== 3) return false;

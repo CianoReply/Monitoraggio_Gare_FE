@@ -24,9 +24,13 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((utcDay(to) - utcDay(from)) / DAY_MS);
 }
 
-/** Giorni di calendario da oggi alla scadenza (§7.2). */
-export function daysLeft(deadline: string, today: string): number {
-  return daysBetween(today, deadline);
+/**
+ * Giorni di calendario da oggi alla scadenza (§7.2).
+ * Senza scadenza (il backend la manda `null` se l'avviso TED non la indica) restituisce
+ * `Infinity`: la gara resta aperta e finisce in fondo agli ordinamenti per scadenza.
+ */
+export function daysLeft(deadline: string | null, today: string): number {
+  return deadline === null ? Number.POSITIVE_INFINITY : daysBetween(today, deadline);
 }
 
 /** Aggiunge `n` giorni a una data ISO, mantenendo l'eventuale orario ("T12:00"). */
@@ -35,7 +39,8 @@ export function addDays(iso: string, n: number): string {
 }
 
 /** Orario "HH:MM" di una data ISO; senza orario la scadenza vale fino a fine giornata. */
-export function timeOf(iso: string): string {
+export function timeOf(iso: string | null): string {
+  if (iso === null) return '—';
   return iso.length > 10 ? iso.slice(11, 16) : '23:59';
 }
 

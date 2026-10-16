@@ -9,6 +9,7 @@ export function monitoringLabel(status: MonitoringStatus, today: string): { tone
   const time = timeOf(status.last_run_at);
   if (status.state === 'running') return { tone: 'running', label: 'Aggiornamento in corso…' };
   if (status.state === 'failed') return { tone: 'failed', label: `Monitoraggio fallito alle ${time}` };
+  if (status.last_run_at === null) return { tone: 'ok', label: 'Monitoraggio non ancora eseguito' };
   const day = isoDate(status.last_run_at) === today ? 'oggi' : `il ${formatDate(status.last_run_at)}`;
   return { tone: 'ok', label: `Ultimo aggiornamento: ${day} alle ${time}` };
 }

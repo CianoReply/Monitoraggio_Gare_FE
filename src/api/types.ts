@@ -11,9 +11,9 @@ export interface Tender {
   title: string;
   buyer_name: string;
   cpv_codes: string[];
-  estimated_value: number; // euro
+  estimated_value: number | null; // euro; null se l'avviso TED non lo indica
   publication_date: string; // ISO date
-  submission_deadline: string; // ISO datetime, es. "2026-10-25T12:00"
+  submission_deadline: string | null; // ISO datetime, es. "2026-10-25T12:00"; null se assente
   relevance_score: 1 | 2 | 3 | 4 | 5;
   report_status: ReportStatus;
   watch_status: WatchStatus;
@@ -47,7 +47,7 @@ export interface ReportField {
   label: string;
   value: string;
   source_doc: string;
-  source_page: number;
+  source_page: number | null;
   verification_status: VerificationStatus;
   reviewer: string | null;
   reviewed_at: string | null;
@@ -58,7 +58,7 @@ export type MonitoringState = 'ok' | 'running' | 'failed';
 
 export interface MonitoringStatus {
   state: MonitoringState;
-  last_run_at: string; // ISO datetime
+  last_run_at: string | null; // ISO datetime; null se il job non è mai stato eseguito
   next_run_at: string; // ISO datetime
 }
 

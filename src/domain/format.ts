@@ -15,14 +15,19 @@ function parts(iso: string): { y: number; m: number; d: number } {
   return { y: dt.getUTCFullYear(), m: dt.getUTCMonth(), d: dt.getUTCDate() };
 }
 
+/** Testo mostrato quando il backend non ha il dato (es. avviso TED senza scadenza). */
+export const NOT_AVAILABLE = 'non indicata';
+
 /** "13 ott 2026" */
-export function formatDate(iso: string): string {
+export function formatDate(iso: string | null): string {
+  if (iso === null) return NOT_AVAILABLE;
   const { y, m, d } = parts(iso);
   return `${d} ${MONTHS_SHORT[m]} ${y}`;
 }
 
 /** "25 ott 2026, ore 12:00" */
-export function formatDateTime(iso: string): string {
+export function formatDateTime(iso: string | null): string {
+  if (iso === null) return NOT_AVAILABLE;
   return `${formatDate(iso)}, ore ${timeOf(iso)}`;
 }
 
@@ -37,8 +42,9 @@ export function formatMonthYear(year: number, month0: number): string {
   return `${MONTHS_LONG[month0]} ${year}`;
 }
 
-/** "€ 4.500.000": separatore delle migliaia punto, nessun decimale. */
-export function formatEuro(value: number): string {
+/** "€ 4.500.000": separatore delle migliaia punto, nessun decimale; "non indicato" se manca. */
+export function formatEuro(value: number | null): string {
+  if (value === null) return 'non indicato';
   const n = Math.round(value);
   const sign = n < 0 ? '-' : '';
   return `€ ${sign}${String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;

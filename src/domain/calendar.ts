@@ -51,7 +51,7 @@ export function monthCells(ref: MonthRef, tenders: Tender[], today: string): Cal
       day: Number(iso.slice(8, 10)),
       inMonth: monthOf(iso).month0 === ref.month0,
       isToday: iso === today,
-      events: tenders.filter((t) => isoDate(t.submission_deadline) === iso),
+      events: tenders.filter((t) => t.submission_deadline !== null && isoDate(t.submission_deadline) === iso),
     });
   }
   return cells;
@@ -95,19 +95,21 @@ function weekPrefix(diff: number): string {
 /** Lista settimanale: solo scadenze future (oggi compreso), raggruppate per settimana. */
 export function weekGroups(tenders: Tender[], today: string): WeekGroup[] {
   const thisMonday = mondayOf(today);
+  // Senza scadenza una gara non si può collocare nel calendario.
   const upcoming = tenders
-    .filter((t) => daysLeft(t.submission_deadline, today) >= 0)
-    .sort((a, b) => daysLeft(a.submission_deadline, today) - daysLeft(b.submission_deadline, today));
+    .flatMap((t) => (t.submission_deadline === null ? [] : [{ t, deadline: t.submission_deadline }]))
+    .filter(({ deadline }) => daysLeft(deadline, today) >= 0)
+    .sort((a, b) => daysLeft(a.deadline, today) - daysLeft(b.deadline, today));
   const groups: WeekGroup[] = [];
-  for (const t of upcoming) {
-    const monday = mondayOf(t.submission_deadline);
+  for (const { t, deadline } of upcoming) {
+    const monday = mondayOf(deadline);
     let g = groups.find((x) => x.monday === monday);
     if (!g) {
       const diff = Math.round(daysBetween(thisMonday, monday) / 7);
       g = { monday, label: `${weekPrefix(diff)} · ${weekRange(monday)}`, items: [] };
       groups.push(g);
     }
-    const day = isoDate(t.submission_deadline);
+    const day = isoDate(deadline);
     g.items.push({ tender: t, dayNum: Number(day.slice(8, 10)), dow: WEEKDAYS_SHORT[weekday(day)] });
   }
   return groups;
