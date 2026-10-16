@@ -59,6 +59,16 @@ VITE_USE_MOCKS=false
 
 I contratti (tipi e percorsi) sono quelli del §6 di `HANDOFF.md`, in `src/api/types.ts` e `src/api/endpoints.ts`. Le mutazioni sono ottimistiche: la UI si aggiorna subito e poi si riallinea con la risposta del server.
 
+### Backend Radar Gare IT in locale
+
+Il backend (`Monitoraggio_Gare_BE`) espone queste API sotto `/api` (ADR-016 del backend).
+
+1. Avvia il backend su http://localhost:8000: `docker compose up --build`, oppure `uvicorn backend.api.main:app --reload --workers 1` con `DATABASE_URL` impostata e le migrazioni applicate.
+2. Nel file di configurazione locale (vedi sopra) imposta `VITE_USE_MOCKS=false` e `VITE_API_BASE_URL=/api`.
+3. `npm run dev`: Vite inoltra `/api` al backend con il proxy di `vite.config.ts` (destinazione diversa: variabile `API_PROXY_TARGET`).
+
+Il client invia l'intestazione `X-User-Name` con l'utente corrente: il backend la usa come autore di decisioni e revisioni. Dal backend importo, scadenza, pagina della fonte e ultima esecuzione possono mancare (`null`).
+
 ## Colore primario (segnaposto)
 
 `#1F4FD1` è un **segnaposto** del Blu Reply. Per sostituirlo basta cambiare una riga in [`src/styles/tokens.css`](src/styles/tokens.css):
