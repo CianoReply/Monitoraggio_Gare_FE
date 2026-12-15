@@ -59,6 +59,15 @@ VITE_USE_MOCKS=false
 
 I contratti (tipi e percorsi) sono quelli del §6 di `HANDOFF.md`, in `src/api/types.ts` e `src/api/endpoints.ts`. Le mutazioni sono ottimistiche: la UI si aggiorna subito e poi si riallinea con la risposta del server.
 
+## Tab Assistente
+
+Il tab **Assistente** (`/assistente`) è una chat con l'agente in sola lettura del repository Monitoraggio_Gare_Agent. A sinistra domande e risposte, a destra il pannello **Ragionamento dell'agente** con i passi in tempo reale: strumenti chiamati, risultati, controllo delle fonti e tempo impiegato.
+
+- Con il simulatore attivo (predefinito) le risposte sono di prova e usano le gare di esempio. `?demo=errore` simula un errore dell'assistente.
+- Con l'agente vero: avviare `gare-agent serve` nel repository dell'agente (ascolta su `127.0.0.1:8100`) e il frontend con `VITE_USE_MOCKS=false`. Vite inoltra `/agent` all'agente; per un indirizzo diverso impostare `AGENT_PROXY_TARGET` prima di `npm run dev`.
+- `VITE_AGENT_BASE_URL` cambia il percorso base delle chiamate (predefinito `/agent`).
+- Il contratto dello stream è in `docs/AGENT_API.yaml` del repository dell'agente.
+
 ## Colore primario (segnaposto)
 
 `#1F4FD1` è un **segnaposto** del Blu Reply. Per sostituirlo basta cambiare una riga in [`src/styles/tokens.css`](src/styles/tokens.css):
@@ -77,6 +86,7 @@ Tutti gli usi del primario derivano da questa variabile: sfondi tenui, focus, ta
 - **Stato del monitoraggio**: orari fissi (ultimo giro alle 06:12, prossimo alle 06:00).
 - **Link "Apri su TED"**: usano numeri di pubblicazione fittizi, quindi portano a pagine inesistenti.
 - **Piattaforma dell'ente**: URL d'esempio `https://piattaforma-ente.example.it/gare`.
+- **Assistente**: con il simulatore la risposta è sempre una tabella delle gare di esempio più pertinenti, con passi fissi.
 
 ## Struttura
 
@@ -88,7 +98,7 @@ src/
   domain/      regole pure con test: date, formati, urgenza, report, filtri, lane, storico, ricerca, calendario
   styles/      token, stili globali, bottoni, intestazioni di pagina, animazioni
   components/  un componente per cartella, con il proprio CSS Module
-  pages/       Oggi, In osservazione (pipeline e calendario), Storico, Ricerca
+  pages/       Oggi, In osservazione (pipeline e calendario), Storico, Ricerca, Assistente
 e2e/           test Playwright
 scripts/       screenshot e verifiche manuali con Playwright
 ```

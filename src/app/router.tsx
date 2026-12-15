@@ -5,6 +5,7 @@ import { TodayPage } from '../pages/TodayPage';
 import { WatchlistPage } from '../pages/WatchlistPage';
 import { HistoryPage } from '../pages/HistoryPage';
 import { SearchResultsPage } from '../pages/SearchResultsPage';
+import { AssistantPage } from '../pages/AssistantPage';
 import { TenderDetailPanel } from '../components/TenderDetailPanel/TenderDetailPanel';
 
 const detail = { path: 'gara/:id', element: <TenderDetailPanel /> };
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       { path: 'osservazione/calendario', element: <WatchlistPage view="calendar" />, children: [detail] },
       { path: 'storico', element: <HistoryPage />, children: [detail] },
       { path: 'cerca', element: <SearchResultsPage />, children: [detail] },
+      { path: 'assistente', element: <AssistantPage /> },
       { path: '*', element: <Navigate to="/oggi" replace /> },
     ],
   },

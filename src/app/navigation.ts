@@ -1,17 +1,19 @@
 // Sezioni principali e percorsi — HANDOFF.md §5.
 
-export type SectionId = 'oggi' | 'watch' | 'storico';
+export type SectionId = 'oggi' | 'watch' | 'storico' | 'assistente';
 
 export interface Section {
   id: SectionId;
   path: string;
   label: string;
+  counted: boolean;
 }
 
 export const SECTIONS: Section[] = [
-  { id: 'oggi', path: '/oggi', label: 'Oggi' },
-  { id: 'watch', path: '/osservazione', label: 'In osservazione' },
-  { id: 'storico', path: '/storico', label: 'Storico decisioni' },
+  { id: 'oggi', path: '/oggi', label: 'Oggi', counted: true },
+  { id: 'watch', path: '/osservazione', label: 'In osservazione', counted: true },
+  { id: 'storico', path: '/storico', label: 'Storico decisioni', counted: true },
+  { id: 'assistente', path: '/assistente', label: 'Assistente', counted: false },
 ];
 
 /** Stato di navigazione: la sezione da cui è partita la ricerca. */
@@ -36,6 +38,7 @@ export function sectionOfPath(pathname: string): SectionId | 'cerca' | null {
   if (base.startsWith('/oggi')) return 'oggi';
   if (base.startsWith('/osservazione')) return 'watch';
   if (base.startsWith('/storico')) return 'storico';
+  if (base.startsWith('/assistente')) return 'assistente';
   return null;
 }
 

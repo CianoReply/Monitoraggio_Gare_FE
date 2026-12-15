@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import type { AgentStep } from '../api/agent';
+import { agentChatReducer, applyStep, describeArguments, describeStep, INITIAL_CHAT, isRunning, MSG_EXPIRED, MSG_STOPPED, selectedTurn, type AgentChatState } from './agentSteps';
+
+const step = (fields: Partial<AgentStep> & { event: string }, seq = 1): AgentStep => ({ seq, ts: '2026-10-13T09:00:00Z', ...fields });
+
+function asked(question = 'Quali gare?'): AgentChatState {
+  return agentChatReducer(INITIAL_CHAT, { type: 'ask', id: 'q1', question, now: 1000 });
+}
+
+describe('passi dell’agente in italiano', () => {
+  it('descrive gli strumenti con argomenti leggibili', () => {
+    expect(describeStep(step({ event: 'tool_call', call_id: 'c1', name: 'search_tenders', arguments: { text: 'cloud', min_score: 4, mode: 'hybrid', page: 1, include_discarded: false } }))).toMatchObject({
+      id: 'call-c1',
+      title: 'Cerco gare',
+      detail: 'testo: “cloud” · punteggio minimo: 4',
+      pending: true,
+    });
+    expect(describeArguments({ section: 'watchlist', sort: 'deadline', include_discarded: true })).toBe('sezione: In osservazione · ordine: scadenza · anche scartate');
+    expect(describeStep(step({ event: 'tool_call', call_id: 'c2', name: 'strumento_nuovo' }))?.title).toBe('Strumento strumento_nuovo');
+  });
+
+  it('unisce chiamata e risultato nello stesso passo', () => {
+    let timeline = applyStep([], step({ event: 'tool_call', call_id: 'c1', name: 'search_tenders', arguments: { text: 'cloud' } }));
+    timeline = applyStep(timeline, step({ event: 'tool_result', call_id: 'c1', name: 'search_tenders', executed: true, is_error: false, count: 3, search_mode: 'hybrid', elapsed_ms: 120 }, 2));
+    expect(timeline).toHaveLength(1);
+    expect(timeline[0]).toMatchObject({ tone: 'ok', pending: false, meta: '3 risultati · ricerca per parole e significato · 0,1 s' });
+  });
+
+  it('mostra gli errori degli strumenti e le chiamate non eseguite', () => {
+    let timeline = applyStep([], step({ event: 'tool_call', call_id: 'c1', name: 'get_tender' }));
+    timeline = applyStep(timeline, step({ event: 'tool_result', call_id: 'c1', name: 'get_tender', executed: true, is_error: true, error: 'La gara non esiste.' }, 2));
+    expect(timeline[0]).toMatchObject({ tone: 'error', meta: 'errore: La gara non esiste.' });
+    const skipped = applyStep([], step({ event: 'tool_result', call_id: 'c9', name: 'get_tender', executed: false, is_error: true }));
+    expect(skipped[0]).toMatchObject({ title: 'Leggo la gara', tone: 'error', meta: 'non eseguita' });
+  });
+
+  it('controllo delle fonti, controlli automatici e fine', () => {
+    expect(describeStep(step({ event: 'grounding_check', passed: true }))).toMatchObject({ tone: 'ok', title: 'Controllo delle fonti: superato' });
+    expect(describeStep(step({ event: 'grounding_check', passed: false, unknown: { publication_numbers: ['999999-2026'], tender_ids: [] } }))).toMatchObject({
+      tone: 'warn',
+      detail: 'Non trovati: 999999-2026',
+    });
+    expect(describeStep(step({ event: 'guard', kind: 'grounding_retry' }))?.tone).toBe('warn');
+    expect(describeStep(step({ event: 'guard', kind: 'ungrounded' }))?.tone).toBe('error');
+    expect(describeStep(step({ event: 'run_finished', outcome: 'answer', elapsed_ms: 64700 }))).toMatchObject({ tone: 'ok', title: 'Risposta pronta', meta: '64,7 s' });
+    expect(describeStep(step({ event: 'run_finished', outcome: 'timeout', elapsed_ms: 1 }))?.title).toBe('Conclusa: tempo scaduto');
+  });
+
+  it('il ragionamento del modello è un passo a sé; i passi tecnici non utili sono omessi', () => {
+    expect(describeStep(step({ event: 'model_thinking', thinking: 'Devo cercare per periodo.' }))).toMatchObject({ kind: 'thinking', detail: 'Devo cercare per periodo.' });
+    expect(describeStep(step({ event: 'model_response', stop: 'tool_calls', text: 'Cerco.', elapsed_ms: 1500 }))).toMatchObject({ detail: 'Cerco.', meta: '1,5 s' });
+    expect(describeStep(step({ event: 'model_request', round: 1 }))).toBeNull();
+    expect(describeStep(step({ event: 'feedback' }))).toBeNull();
+    expect(describeStep(step({ event: 'evento_futuro' }))).toBeNull();
+  });
+
+  it('non duplica un passo ricevuto due volte', () => {
+    const once = applyStep([], step({ event: 'grounding_check', passed: true }, 5));
+    expect(applyStep(once, step({ event: 'grounding_check', passed: true }, 5))).toHaveLength(1);
+  });
+});
+
+describe('stato della conversazione', () => {
+  it('domanda, passi, risposta e fine', () => {
+    let state = asked();
+    expect(isRunning(state)).toBe(true);
+    state = agentChatReducer(state, { type: 'event', id: 'q1', event: { type: 'start', data: { conversation_id: 'c1', expired: false } } });
+    state = agentChatReducer(state, { type: 'event', id: 'q1', event: { type: 'step', data: step({ event: 'run_started', model: 'm', prompt_version: 'v3' }) } });
+    state = agentChatReducer(state, { type: 'event', id: 'q1', event: { type: 'answer', data: { text: 'Ecco.', outcome: 'answer' } } });
+    state = agentChatReducer(state, {
+      type: 'event',
+      id: 'q1',
+      event: { type: 'done', data: { trace_id: 't', conversation_id: 'c1', outcome: 'answer', model: 'm', prompt_version: 'v3', elapsed_ms: 10 } },
+    });
+    const turn = selectedTurn(state)!;
+    expect(state.conversationId).toBe('c1');
+    expect(turn).toMatchObject({ status: 'done', answer: 'Ecco.', outcome: 'answer' });
+    expect(turn.timeline[0]).toMatchObject({ title: 'Domanda ricevuta', meta: 'm · prompt v3' });
+    expect(isRunning(state)).toBe(false);
+  });
+
+  it('conversazione scaduta: avviso', () => {
+    const state = agentChatReducer(asked(), { type: 'event', id: 'q1', event: { type: 'start', data: { conversation_id: 'c2', expired: true } } });
+    expect(state.notice).toBe(MSG_EXPIRED);
+  });
+
+  it('errore del servizio e interruzione', () => {
+    const failed = agentChatReducer(asked(), { type: 'event', id: 'q1', event: { type: 'error', data: { code: 'busy', message: 'Occupato' } } });
+    expect(selectedTurn(failed)).toMatchObject({ status: 'failed', error: 'Occupato' });
+    let stopped = agentChatReducer(asked(), { type: 'event', id: 'q1', event: { type: 'step', data: step({ event: 'tool_call', call_id: 'c1', name: 'get_overview' }) } });
+    stopped = agentChatReducer(stopped, { type: 'stop', id: 'q1' });
+    const turn = selectedTurn(stopped)!;
+    expect(turn).toMatchObject({ status: 'stopped', error: MSG_STOPPED });
+    expect(turn.timeline.every((item) => !item.pending)).toBe(true);
+    expect(turn.timeline[turn.timeline.length - 1].title).toBe('Domanda interrotta');
+    const late = agentChatReducer(stopped, { type: 'event', id: 'q1', event: { type: 'answer', data: { text: 'tardi', outcome: 'answer' } } });
+    expect(selectedTurn(late)?.answer).toBeUndefined();
+  });
+
+  it('selezione del passo da mostrare e nuova conversazione', () => {
+    let state = asked('Prima');
+    state = agentChatReducer(state, { type: 'fail', id: 'q1', message: 'x' });
+    state = agentChatReducer(state, { type: 'ask', id: 'q2', question: 'Seconda', now: 2000 });
+    expect(selectedTurn(state)?.question).toBe('Seconda');
+    state = agentChatReducer(state, { type: 'select', id: 'q1' });
+    expect(selectedTurn(state)?.question).toBe('Prima');
+    expect(agentChatReducer(state, { type: 'select', id: 'nessuno' })).toBe(state);
+    expect(agentChatReducer(state, { type: 'reset' })).toEqual(INITIAL_CHAT);
+  });
+});

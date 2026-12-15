@@ -1,0 +1,151 @@
+import { delay, http, HttpResponse, type HttpHandler } from 'msw';
+import { AGENT_BASE_URL, MAX_QUESTION_CHARS } from '../api/agent';
+import type { Tender } from '../api/types';
+import { todayIso } from '../domain/dates';
+import { formatDateTime } from '../domain/format';
+import { parseDemo, type DemoState } from './db';
+import { buildTenders } from './fixtures/tenders';
+
+export interface AgentHandlerOptions {
+  latency?: boolean;
+  demo?: () => DemoState;
+  tenders?: () => Tender[];
+}
+
+export const MOCK_MODEL = 'simulatore:demo';
+export const MOCK_ERROR = 'Si è verificato un errore interno dell’assistente. Riprova.';
+
+function newId(): string {
+  return Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+}
+
+function answerFor(tenders: Tender[]): string {
+  const rows = [...tenders]
+    .sort((a, b) => b.relevance_score - a.relevance_score || a.submission_deadline.localeCompare(b.submission_deadline))
+    .slice(0, 3)
+    .map((t) => `| ${t.id} | ${t.publication_number} | ${t.title} | ${t.buyer_name} | ${formatDateTime(t.submission_deadline)} | ${t.relevance_score}/5 |`);
+  return [
+    'Ho trovato queste gare pertinenti, ordinate per punteggio:',
+    '',
+    '| Id | Numero di pubblicazione | Titolo | Ente | Scadenza | Punteggio |',
+    '|---|---|---|---|---|---|',
+    ...rows,
+    '',
+    'Risposta di prova del simulatore: i dati vengono dalle gare di esempio del frontend.',
+  ].join('\n');
+}
+
+function encode(event: string, data: unknown): Uint8Array {
+  return new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+}
+
+export function createAgentHandlers(options: AgentHandlerOptions = {}): HttpHandler[] {
+  const latency = options.latency ?? true;
+  const demo = options.demo ?? (() => parseDemo(globalThis.location?.search ?? ''));
+  const tenders = options.tenders ?? (() => buildTenders(todayIso()));
+  const base = AGENT_BASE_URL;
+  let busy = false;
+
+  return [
+    http.get(`${base}/health`, () => HttpResponse.json({ status: 'ok', busy, model: MOCK_MODEL, prompt_version: 'v3' })),
+
+    http.post(`${base}/ask`, async ({ request }) => {
+      let body: { question?: unknown; conversation_id?: unknown };
+      try {
+        body = (await request.json()) as typeof body;
+      } catch {
+        return HttpResponse.json({ error: 'validation_error', message: 'Richiesta non valida.' }, { status: 422 });
+      }
+      const question = typeof body.question === 'string' ? body.question.trim() : '';
+      if (!question || question.length > MAX_QUESTION_CHARS) {
+        return HttpResponse.json({ error: 'validation_error', message: `Scrivi una domanda di al massimo ${MAX_QUESTION_CHARS} caratteri.` }, { status: 422 });
+      }
+      const conversationId = typeof body.conversation_id === 'string' ? body.conversation_id : newId();
+      const traceId = newId();
+      const state = demo();
+      const items = tenders();
+      const found = items.filter((t) => t.relevance_score >= 3).length;
+      const text = answerFor(items);
+      const started = Date.now();
+      let seq = 0;
+      const step = (event: string, fields: Record<string, unknown> = {}) => ({ seq: ++seq, ts: new Date().toISOString(), event, ...fields });
+
+      let closed = false;
+      const stream = new ReadableStream<Uint8Array>({
+        cancel() {
+          closed = true;
+        },
+        async start(controller) {
+          const pause = async (min = 350) => {
+            if (latency) await delay(min + Math.round(Math.random() * 350));
+          };
+          const send = (event: string, data: unknown) => {
+            if (closed || request.signal.aborted) return;
+            try {
+              controller.enqueue(encode(event, data));
+            } catch {
+              closed = true;
+            }
+          };
+          const finish = () => {
+            if (closed) return;
+            closed = true;
+            try {
+              controller.close();
+            } catch {
+              return;
+            }
+          };
+          if (busy) {
+            send('error', { code: 'busy', message: 'L’assistente sta già rispondendo a un’altra domanda. Riprova tra poco.' });
+            finish();
+            return;
+          }
+          busy = true;
+          try {
+            send('start', { conversation_id: conversationId, expired: false });
+            send('step', step('run_started', { model: MOCK_MODEL, prompt_version: 'v3' }));
+            if (state === 'errore') {
+              await pause();
+              send('error', { code: 'internal', message: MOCK_ERROR });
+              return;
+            }
+            send('step', step('model_request', { round: 1 }));
+            await pause(700);
+            send('step', step('model_response', { round: 1, stop: 'tool_calls', text: 'Cerco le gare pertinenti alla domanda.', tool_calls: ['search_tenders'], elapsed_ms: 1800 }));
+            send('step', step('tool_call', { round: 1, call_id: 'call_1_0', name: 'search_tenders', arguments: { text: question.slice(0, 40), min_score: 3 } }));
+            await pause();
+            send('step', step('tool_result', { round: 1, call_id: 'call_1_0', name: 'search_tenders', executed: true, is_error: false, elapsed_ms: 120, count: found, search_mode: 'hybrid' }));
+            send('step', step('model_request', { round: 2 }));
+            await pause(900);
+            send('step', step('model_response', { round: 2, stop: 'answer', text: '', tool_calls: [], elapsed_ms: 2400 }));
+            send('step', step('grounding_check', { round: 2, passed: true, unknown: {} }));
+            const elapsed = Date.now() - started;
+            send('step', step('run_finished', { outcome: 'answer', elapsed_ms: elapsed }));
+            send('answer', { text, outcome: 'answer' });
+            send('done', {
+              trace_id: traceId,
+              conversation_id: conversationId,
+              outcome: 'answer',
+              model: MOCK_MODEL,
+              prompt_version: 'v3',
+              rounds: 2,
+              tools: ['search_tenders'],
+              input_tokens: 0,
+              output_tokens: 0,
+              cost_usd: 0,
+              elapsed_ms: elapsed,
+            });
+          } finally {
+            busy = false;
+            finish();
+          }
+        },
+      });
+
+      return new HttpResponse(stream, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
+    }),
+  ];
+}
+
+export const agentHandlers: HttpHandler[] = createAgentHandlers();

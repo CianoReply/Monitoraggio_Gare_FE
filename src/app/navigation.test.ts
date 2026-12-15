@@ -15,6 +15,7 @@ describe('navigazione (§5)', () => {
     expect(sectionOfPath('/osservazione/calendario')).toBe('watch');
     expect(sectionOfPath('/storico')).toBe('storico');
     expect(sectionOfPath('/cerca')).toBe('cerca');
+    expect(sectionOfPath('/assistente')).toBe('assistente');
     expect(sectionOfPath('/altro')).toBeNull();
   });
 
@@ -22,6 +23,7 @@ describe('navigazione (§5)', () => {
     expect(activeSection('/storico/gara/t11', null)).toBe('storico');
     expect(activeSection('/cerca', { from: '/osservazione/calendario?vista=mese' })).toBe('watch');
     expect(activeSection('/cerca', null)).toBe('oggi');
+    expect(activeSection('/assistente', null)).toBe('assistente');
   });
 
   it('costruisce gli URL del dettaglio conservando la query string', () => {

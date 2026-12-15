@@ -1,0 +1,175 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.empty,
+.note {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.note {
+  font-size: 13px;
+  color: #5F6670;
+  background: var(--surface-muted);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.question {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 14px;
+  animation: secIn 220ms var(--ease-out-soft) backwards;
+}
+
+.item::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 16px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.item:last-child::before {
+  display: none;
+}
+
+.anchor {
+  height: 0;
+  padding: 0;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border-radius: 999px;
+  border: 2px solid var(--gray-fg);
+  background: var(--surface);
+}
+
+.ok .dot {
+  border-color: var(--green-fg);
+  background: var(--green-bg);
+}
+
+.warn .dot {
+  border-color: var(--amber-fg);
+  background: var(--amber-bg);
+}
+
+.error .dot {
+  border-color: var(--red-fg);
+  background: var(--red-bg);
+}
+
+.neutral .dot {
+  border-color: var(--primary);
+}
+
+.pulse {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.body {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.wait {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.detail {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.thinking .detail {
+  background: var(--surface-muted);
+  border-radius: 10px;
+  padding: 8px 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.ok .meta {
+  color: var(--green-fg);
+}
+
+.warn .meta,
+.warn .title {
+  color: var(--amber-fg);
+}
+
+.error .meta,
+.error .title {
+  color: var(--red-fg);
+}
+
+.summary {
+  margin: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.summary div {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.summary dt {
+  color: var(--text-2);
+}
+
+.summary dd {
+  margin: 0;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.trace {
+  user-select: all;
+}
