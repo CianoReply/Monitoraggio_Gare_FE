@@ -35,6 +35,9 @@ test.describe('tab Assistente', () => {
     await expect(panel.getByText('Controllo delle fonti: superato')).toBeVisible({ timeout: 15_000 });
     const answer = page.getByRole('article', { name: /Risposta a:/ });
     await expect(answer.getByRole('table')).toBeVisible();
+    await expect(answer.getByText(/^Gare trovate · /)).toBeVisible();
+    await expect(answer.getByText(/^\d+ gare$/)).toBeVisible();
+    await expect(panel.getByText('Tabella preparata dai risultati')).toBeVisible();
     await expect(answer.getByText('Contenuto generato con IA, da verificare sulle fonti')).toBeVisible();
     await expect(panel.getByText(/Traccia/)).toBeVisible();
   });
@@ -60,7 +63,7 @@ test.describe('tab Assistente', () => {
     await nav.getByRole('link', { name: 'Assistente', exact: true }).click();
     const answer = page.getByRole('article', { name: /Risposta a: Quali gare scadono/ });
     await expect(answer.getByRole('table')).toBeVisible();
-    await answer.getByRole('button', { name: '588214-2026' }).click();
+    await answer.getByRole('table').getByRole('button', { name: '588214-2026' }).click();
     await expect(page).toHaveURL(/\/assistente\/gara\/t07$/);
     await expect(page.getByRole('dialog')).toBeVisible();
   });
@@ -90,6 +93,19 @@ test.describe('tab Assistente', () => {
       expect(wide).toBe(false);
     });
   }
+
+  test('a 390px la tabella scorre dentro il suo riquadro e si raggiunge con Tab', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/assistente');
+    await askExample(page);
+    const region = page.getByRole('region', { name: /tabella con \d+ gare/ });
+    const sizes = await region.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(sizes.scroll).toBeGreaterThan(sizes.client);
+    await region.focus();
+    await expect(region).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
 
   test('sotto 960px il pannello si apre con il bottone', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 900 });

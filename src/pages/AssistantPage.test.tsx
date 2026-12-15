@@ -78,13 +78,27 @@ describe('pagina Assistente', () => {
   it('domanda con Invio: risposta in tabella, etichetta IA e passi nel pannello', async () => {
     await ask('Quali gare di cloud ci sono?');
     const answer = await screen.findByRole('article', { name: /Risposta a: Quali gare di cloud/ });
-    await within(answer).findByRole('table');
+    const table = await within(answer).findByRole('table');
+    expect(within(table).getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
+      'Id',
+      'Numero di pubblicazione',
+      'Titolo',
+      'Ente appaltante',
+      'Importo stimato',
+      'Scadenza',
+    ]);
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(within(answer).getByText(`${rows.length} gare`)).toBeInTheDocument();
+    expect(within(answer).getByText(/^Gare trovate · testo: “Quali gare di cloud ci sono\?” · punteggio minimo: 3$/)).toBeInTheDocument();
+    expect(within(answer).getByRole('region', { name: /Gare trovate .*: tabella con \d+ gare/ })).toHaveAttribute('tabindex', '0');
     expect(within(answer).getByText('Contenuto generato con IA, da verificare sulle fonti')).toBeInTheDocument();
     const panel = screen.getByRole('complementary', { name: 'Ragionamento dell’agente' });
     expect(within(panel).getByText('Domanda ricevuta')).toBeInTheDocument();
     expect(within(panel).getByText('Cerco gare')).toBeInTheDocument();
     expect(within(panel).getByText(/testo: “Quali gare di cloud ci sono\?”/)).toBeInTheDocument();
     expect(within(panel).getByText('Controllo delle fonti: superato')).toBeInTheDocument();
+    expect(within(panel).getByText('Tabella preparata dai risultati')).toBeInTheDocument();
     expect(within(panel).getByText('Risposta pronta')).toBeInTheDocument();
     expect(within(panel).getByText(/non espone il proprio ragionamento/)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Risposta pronta.');
@@ -136,6 +150,38 @@ describe('pagina Assistente', () => {
     );
     await ask('Ciao');
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Domanda conclusa: tempo scaduto.'));
+  });
+
+  it('tabella parziale: dice quante gare mostra e invita a restringere', async () => {
+    const rows = Array.from({ length: 3 }, (_, i) => ({
+      id: i + 1,
+      publication_number: `${900001 + i}-2026`,
+      title: `Gara ${i + 1}`,
+      buyer: 'Ente di prova',
+      estimated_value: 300000,
+      currency: 'EUR',
+      submission_deadline: '2026-11-20 12:00',
+    }));
+    const answer = { text: 'Ci sono 250 gare.', outcome: 'answer', tables: [{ tool: 'search_tenders', arguments: { min_value: 250000 }, total: 250, rows }] };
+    server.use(
+      http.post('*/agent/ask', () => {
+        const body = [
+          'event: start\ndata: {"conversation_id":"c1","expired":false}\n\n',
+          `event: answer\ndata: ${JSON.stringify(answer)}\n\n`,
+          'event: done\ndata: {"trace_id":"t","conversation_id":"c1","outcome":"answer","model":"m","prompt_version":"v4","elapsed_ms":40000}\n\n',
+        ].join('');
+        return new HttpResponse(body, { headers: { 'Content-Type': 'text/event-stream' } });
+      }),
+    );
+    await ask('Gare sopra 250 mila euro?');
+    const article = await screen.findByRole('article', { name: /Risposta a: Gare sopra 250 mila/ });
+    const table = await within(article).findByRole('table');
+    expect(within(table).getAllByRole('row')).toHaveLength(4);
+    expect(within(article).getByText('Gare trovate · importo minimo: € 250.000')).toBeInTheDocument();
+    expect(within(article).getByText('3 gare su 250')).toBeInTheDocument();
+    expect(within(article).getByText(/restringi la domanda per vederle tutte/)).toBeInTheDocument();
+    expect(within(table).getAllByText('€ 300.000')).toHaveLength(3);
+    expect(within(table).getAllByText('20 nov 2026, ore 12:00')).toHaveLength(3);
   });
 
   it('servizio non raggiungibile', async () => {
@@ -230,8 +276,19 @@ describe('pagina Assistente', () => {
     server.use(http.get('/api/search', () => HttpResponse.json([{ id: 't07', publication_number: '588214-2026' }])));
     const user = await ask('Quali gare scadono?');
     const answer = await screen.findByRole('article', { name: /Risposta a: Quali gare scadono/ });
-    const link = await within(answer).findByRole('button', { name: '588214-2026' });
-    await user.click(link);
+    const [inText, inTable] = await within(answer).findAllByRole('button', { name: '588214-2026' });
+    expect(within(answer).getByRole('table')).toContainElement(inTable);
+    expect(within(answer).getByRole('table')).not.toContainElement(inText);
+    await user.click(inText);
+    expect(await screen.findByText('Dettaglio della gara t07')).toBeInTheDocument();
+  });
+
+  it('i numeri di pubblicazione nella tabella aprono il dettaglio della gara', async () => {
+    server.use(http.get('/api/search', () => HttpResponse.json([{ id: 't07', publication_number: '588214-2026' }])));
+    const user = await ask('Quali gare scadono?');
+    const answer = await screen.findByRole('article', { name: /Risposta a: Quali gare scadono/ });
+    const table = await within(answer).findByRole('table');
+    await user.click(within(table).getByRole('button', { name: '588214-2026' }));
     expect(await screen.findByText('Dettaglio della gara t07')).toBeInTheDocument();
   });
 

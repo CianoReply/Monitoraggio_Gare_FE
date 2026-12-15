@@ -1,4 +1,6 @@
-import type { AgentDone, AgentEvent, AgentMetrics, AgentStep } from '../api/agent';
+import type { AgentDone, AgentEvent, AgentMetrics, AgentResultTable, AgentStep } from '../api/agent';
+import { readTables } from './agentTables';
+import { formatEuro } from './format';
 
 export type StepTone = 'neutral' | 'ok' | 'warn' | 'error';
 export type StepKind = 'info' | 'thinking' | 'model' | 'tool' | 'check' | 'end';
@@ -23,6 +25,7 @@ export interface ChatTurn {
   answer?: string;
   draft?: string;
   phase?: string;
+  tables?: AgentResultTable[];
   outcome?: string;
   error?: string;
   timeline: TimelineItem[];
@@ -87,7 +90,7 @@ const SORT_LABELS: Record<string, string> = {
   published: 'pubblicazione',
 };
 
-const SECTION_LABELS: Record<string, string> = {
+export const SECTION_LABELS: Record<string, string> = {
   today: 'Oggi',
   watchlist: 'In osservazione',
   decisions: 'Storico decisioni',
@@ -179,6 +182,7 @@ export function seconds(ms: number | undefined): string {
 function argumentValue(key: string, value: unknown): string {
   if (key === 'section' && typeof value === 'string') return SECTION_LABELS[value] ?? value;
   if (key === 'sort' && typeof value === 'string') return SORT_LABELS[value] ?? value;
+  if ((key === 'min_value' || key === 'max_value') && typeof value === 'number') return formatEuro(value);
   if (typeof value === 'boolean') return value ? 'sì' : 'no';
   if (typeof value === 'string') return `“${value}”`;
   if (typeof value === 'number') return String(value);
@@ -212,6 +216,24 @@ function resultText(step: AgentStep): string {
   if (step.search_mode === 'text') parts.push('ricerca solo per parole');
   if (step.search_mode === 'hybrid') parts.push('ricerca per parole e significato');
   return parts.length ? parts.join(' · ') : 'fatto';
+}
+
+const TABLE_TITLES: Record<string, string> = {
+  search_tenders: 'Gare trovate',
+  list_deadlines: 'Scadenze',
+  list_section: 'Sezione',
+};
+
+export function tableTitle(table: AgentResultTable): string {
+  const { section, ...rest } = table.arguments;
+  const base = TABLE_TITLES[table.tool] ?? 'Gare';
+  const head = table.tool === 'list_section' && typeof section === 'string' ? `${base} ${SECTION_LABELS[section] ?? section}` : base;
+  const filters = describeArguments(table.tool === 'list_section' ? rest : table.arguments);
+  return filters ? `${head} · ${filters}` : head;
+}
+
+export function gareCount(n: number): string {
+  return n === 1 ? '1 gara' : `${n} gare`;
 }
 
 export function describeStep(step: AgentStep): TimelineItem | null {
@@ -270,6 +292,27 @@ export function describeStep(step: AgentStep): TimelineItem | null {
     }
     case 'run_cancelled':
       return { id, kind: 'end', tone: 'warn', title: 'Domanda interrotta' };
+    case 'table_page':
+      return step.is_error
+        ? { id, kind: 'tool', tone: 'error', title: step.page ? `Pagina ${step.page} dei risultati non letta` : 'Pagina dei risultati non letta', detail: 'La tabella mostra le gare lette fino a qui.' }
+        : {
+            id,
+            kind: 'tool',
+            tone: 'ok',
+            title: 'Leggo altre gare per la tabella',
+            meta: [step.page ? `pagina ${step.page}` : null, gareCount(step.rows ?? 0), seconds(step.elapsed_ms)].filter(Boolean).join(' · '),
+          };
+    case 'result_tables': {
+      const tables = step.tables ?? [];
+      const rows = tables.reduce((sum, t) => sum + t.rows, 0);
+      return {
+        id,
+        kind: 'check',
+        tone: 'ok',
+        title: tables.length > 1 ? `${tables.length} tabelle preparate dai risultati` : 'Tabella preparata dai risultati',
+        meta: gareCount(rows),
+      };
+    }
     default:
       return null;
   }
@@ -329,7 +372,7 @@ export function agentChatReducer(state: AgentChatState, action: AgentChatAction)
               ? { ...turn, draft: (turn.draft ?? '') + event.data.text, phase: PHASE_DRAFT }
               : turn;
           case 'answer':
-            return { ...turn, answer: event.data.text, outcome: event.data.outcome, draft: undefined };
+            return { ...turn, answer: event.data.text, tables: readTables(event.data.tables), outcome: event.data.outcome, draft: undefined };
           case 'done':
             return { ...turn, status: 'done', done: event.data, outcome: event.data.outcome };
           case 'error':

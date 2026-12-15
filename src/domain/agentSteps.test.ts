@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentStep } from '../api/agent';
-import { agentChatReducer, applyStep, describeArguments, describeSpeed, describeStep, INITIAL_CHAT, isRunning, MSG_EXPIRED, MSG_STOPPED, PHASE_DRAFT, PHASE_START, selectedTurn, type AgentChatState, type AgentChatAction } from './agentSteps';
+import { agentChatReducer, applyStep, describeArguments, describeSpeed, describeStep, INITIAL_CHAT, isRunning, MSG_EXPIRED, MSG_STOPPED, PHASE_DRAFT, PHASE_START, selectedTurn, tableTitle, type AgentChatState, type AgentChatAction } from './agentSteps';
 
 const step = (fields: Partial<AgentStep> & { event: string }, seq = 1): AgentStep => ({ seq, ts: '2026-10-13T09:00:00Z', ...fields });
 
@@ -138,5 +138,54 @@ describe('stato della conversazione', () => {
     expect(describeSpeed({ load_ms: 200 })).toBeUndefined();
     expect(describeSpeed(undefined)).toBeUndefined();
     expect(describeStep(step({ event: 'model_response', stop: 'answer', elapsed_ms: 2400, metrics: { prompt_tokens: 1000, prompt_ms: 4000 } }))?.meta).toBe('2,4 s · letti 1.000 token (250/s)');
+  });
+});
+
+describe('tabelle dei risultati', () => {
+  it('i passi delle pagine e delle tabelle hanno un titolo chiaro', () => {
+    expect(describeStep(step({ event: 'table_page', page: 2, rows: 20, is_error: false, elapsed_ms: 300 }))).toMatchObject({
+      title: 'Leggo altre gare per la tabella',
+      tone: 'ok',
+      meta: 'pagina 2 · 20 gare · 0,3 s',
+    });
+    expect(describeStep(step({ event: 'table_page', page: 3, rows: 0, is_error: true }))).toMatchObject({
+      title: 'Pagina 3 dei risultati non letta',
+      tone: 'error',
+    });
+    expect(describeStep(step({ event: 'result_tables', tables: [{ call_id: 'a', tool: 'search_tenders', total: 45, rows: 45 }] }))).toMatchObject({
+      title: 'Tabella preparata dai risultati',
+      meta: '45 gare',
+    });
+    expect(
+      describeStep(
+        step({
+          event: 'result_tables',
+          tables: [
+            { call_id: 'a', tool: 'search_tenders', total: 1, rows: 1 },
+            { call_id: 'b', tool: 'search_tenders', total: 2, rows: 2 },
+          ],
+        }),
+      ),
+    ).toMatchObject({ title: '2 tabelle preparate dai risultati', meta: '3 gare' });
+  });
+
+  it('il titolo della tabella dice cosa è stato cercato', () => {
+    expect(tableTitle({ tool: 'search_tenders', arguments: { min_value: 250000 }, total: 0, rows: [] })).toBe('Gare trovate · importo minimo: € 250.000');
+    expect(tableTitle({ tool: 'search_tenders', arguments: {}, total: 0, rows: [] })).toBe('Gare trovate');
+    expect(tableTitle({ tool: 'list_section', arguments: { section: 'watchlist' }, total: 0, rows: [] })).toBe('Sezione In osservazione');
+    expect(tableTitle({ tool: 'list_deadlines', arguments: { date_from: '2026-11-01' }, total: 0, rows: [] })).toMatch(/^Scadenze · /);
+  });
+
+  it('la risposta porta con sé le tabelle lette in modo sicuro', () => {
+    let state = agentChatReducer(INITIAL_CHAT, { type: 'ask', id: 'q1', question: 'Gare sopra 250 mila?', now: 0 });
+    state = agentChatReducer(state, {
+      type: 'event',
+      id: 'q1',
+      event: { type: 'answer', data: { text: 'Ci sono 2 gare.', outcome: 'answer', tables: [{ tool: 'search_tenders', arguments: {}, total: 2, rows: [{ id: 1, publication_number: '1-2026' }, { id: 'x' }] }] } },
+    });
+    const [turn] = state.turns;
+    expect(turn.tables?.[0].rows.map((r) => r.id)).toEqual([1]);
+    state = agentChatReducer(state, { type: 'event', id: 'q1', event: { type: 'answer', data: { text: 'Ciao.', outcome: 'answer' } } });
+    expect(state.turns[0].tables).toEqual([]);
   });
 });

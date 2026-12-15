@@ -8,6 +8,7 @@ import { IconRadar } from '../components/icons';
 import { useToast } from '../components/Toast/toastContext';
 import { AgentComposer } from '../components/AgentComposer/AgentComposer';
 import { Markdown } from '../components/AgentAnswer/Markdown';
+import { ResultTables } from '../components/AgentAnswer/ResultTables';
 import { AgentTimeline } from '../components/AgentTimeline/AgentTimeline';
 import { EXAMPLE_QUESTIONS, OUTCOME_LABELS, seconds, selectedTurn, type ChatTurn } from '../domain/agentSteps';
 import styles from './AssistantPage.module.css';
@@ -142,6 +143,7 @@ function TurnView({ turn, selected, multiple, now, onShowSteps, onTender, onCopy
           </div>
         )}
         {turn.answer && <Markdown text={turn.answer} label={label} onTender={onTender} />}
+        {turn.answer && turn.tables && <ResultTables tables={turn.tables} label={label} onTender={onTender} />}
         {!turn.answer && turn.status !== 'running' && turn.error && (
           <p className={turn.status === 'stopped' ? styles.stopped : styles.failed} role={turn.status === 'failed' ? 'alert' : undefined}>
             {turn.error}
@@ -297,7 +299,7 @@ export function AssistantPage() {
           </p>
         </div>
 
-        <aside ref={panel} id="agent-steps" className={styles.panel} data-open={panelOpen} aria-labelledby="agent-steps-title">
+        <aside ref={panel} id="agent-steps" className={styles.panel} data-open={panelOpen} aria-labelledby="agent-steps-title" tabIndex={0}>
           <div className={styles.panelHead}>
             <h2 id="agent-steps-title" className={styles.panelTitle}>
               Ragionamento dell’agente

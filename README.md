@@ -67,6 +67,7 @@ Mentre l'agente lavora la risposta mostra la fase in corso con i secondi trascor
 
 La conversazione resta quando si passa a un altro tab e anche ricaricando la pagina (fino alla chiusura della scheda); "Nuova conversazione" la azzera. I numeri di pubblicazione nelle risposte aprono il dettaglio della gara sopra la chat.
 
+- Sotto la risposta compare la tabella delle gare trovate, costruita dall'agente con i risultati della ricerca (fino a 100 gare); il testo del modello resta breve.
 - Con il simulatore attivo (predefinito) le risposte sono di prova e usano le gare di esempio. `?demo=errore` simula un errore dell'assistente.
 - Con l'agente vero: avviare `gare-agent serve` nel repository dell'agente (ascolta su `127.0.0.1:8100`) e il frontend con `VITE_USE_MOCKS=false`. Vite inoltra `/agent` all'agente; per un indirizzo diverso impostare `AGENT_PROXY_TARGET` prima di `npm run dev`.
 - `VITE_AGENT_BASE_URL` cambia il percorso base delle chiamate (predefinito `/agent`).

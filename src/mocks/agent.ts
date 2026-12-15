@@ -1,8 +1,7 @@
 import { delay, http, HttpResponse, type HttpHandler } from 'msw';
-import { AGENT_BASE_URL, MAX_QUESTION_CHARS } from '../api/agent';
+import { AGENT_BASE_URL, MAX_QUESTION_CHARS, type AgentResultTable } from '../api/agent';
 import type { Tender } from '../api/types';
 import { todayIso } from '../domain/dates';
-import { formatDateTime } from '../domain/format';
 import { parseDemo, type DemoState } from './db';
 import { buildTenders } from './fixtures/tenders';
 
@@ -19,17 +18,36 @@ function newId(): string {
   return Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
 }
 
-function answerFor(tenders: Tender[]): string {
-  const rows = [...tenders]
-    .sort((a, b) => b.relevance_score - a.relevance_score || a.submission_deadline.localeCompare(b.submission_deadline))
-    .slice(0, 3)
-    .map((t) => `| ${t.id} | ${t.publication_number} | ${t.title} | ${t.buyer_name} | ${formatDateTime(t.submission_deadline)} | ${t.relevance_score}/5 |`);
+const MIN_SCORE = 3;
+
+function relevant(tenders: Tender[]): Tender[] {
+  return tenders
+    .filter((t) => t.relevance_score >= MIN_SCORE)
+    .sort((a, b) => b.relevance_score - a.relevance_score || a.submission_deadline.localeCompare(b.submission_deadline));
+}
+
+function tableFor(found: Tender[], args: Record<string, unknown>): AgentResultTable {
+  return {
+    tool: 'search_tenders',
+    arguments: args,
+    total: found.length,
+    rows: found.map((t, index) => ({
+      id: Number(t.id.replace(/\D/g, '')) || index + 1,
+      publication_number: t.publication_number,
+      title: t.title,
+      buyer: t.buyer_name,
+      estimated_value: t.estimated_value,
+      currency: 'EUR',
+      submission_deadline: t.submission_deadline.slice(0, 16).replace('T', ' '),
+    })),
+  };
+}
+
+function answerFor(table: AgentResultTable): string {
+  const top = table.rows[0];
+  if (!top) return 'Non ho trovato gare che corrispondono.';
   return [
-    'Ho trovato queste gare pertinenti, ordinate per punteggio:',
-    '',
-    '| Id | Numero di pubblicazione | Titolo | Ente | Scadenza | Punteggio |',
-    '|---|---|---|---|---|---|',
-    ...rows,
+    `Ho trovato ${table.total} gare con punteggio almeno ${MIN_SCORE}. La più pertinente è la gara ${top.publication_number} (id ${top.id}), ${top.title}.`,
     '',
     'Risposta di prova del simulatore: i dati vengono dalle gare di esempio del frontend.',
   ].join('\n');
@@ -51,7 +69,7 @@ export function createAgentHandlers(options: AgentHandlerOptions = {}): HttpHand
   let busy = false;
 
   return [
-    http.get(`${base}/health`, () => HttpResponse.json({ status: 'ok', busy, model: MOCK_MODEL, prompt_version: 'v3', warm_up: 'ready' })),
+    http.get(`${base}/health`, () => HttpResponse.json({ status: 'ok', busy, model: MOCK_MODEL, prompt_version: 'v4', warm_up: 'ready' })),
 
     http.post(`${base}/ask`, async ({ request }) => {
       let body: { question?: unknown; conversation_id?: unknown };
@@ -67,9 +85,10 @@ export function createAgentHandlers(options: AgentHandlerOptions = {}): HttpHand
       const conversationId = typeof body.conversation_id === 'string' ? body.conversation_id : newId();
       const traceId = newId();
       const state = demo();
-      const items = tenders();
-      const found = items.filter((t) => t.relevance_score >= 3).length;
-      const text = answerFor(items);
+      const args = { text: question.slice(0, 40), min_score: MIN_SCORE };
+      const table = tableFor(relevant(tenders()), args);
+      const found = table.total;
+      const text = answerFor(table);
       const started = Date.now();
       let seq = 0;
       const step = (event: string, fields: Record<string, unknown> = {}) => ({ seq: ++seq, ts: new Date().toISOString(), event, ...fields });
@@ -108,7 +127,7 @@ export function createAgentHandlers(options: AgentHandlerOptions = {}): HttpHand
           busy = true;
           try {
             send('start', { conversation_id: conversationId, expired: false });
-            send('step', step('run_started', { model: MOCK_MODEL, prompt_version: 'v3' }));
+            send('step', step('run_started', { model: MOCK_MODEL, prompt_version: 'v4' }));
             if (state === 'errore') {
               await pause();
               send('error', { code: 'internal', message: MOCK_ERROR });
@@ -124,7 +143,7 @@ export function createAgentHandlers(options: AgentHandlerOptions = {}): HttpHand
               elapsed_ms: 1800,
               metrics: { prompt_tokens: 2140, prompt_ms: 1500, output_tokens: 38, output_ms: 300 },
             }));
-            send('step', step('tool_call', { round: 1, call_id: 'call_1_0', name: 'search_tenders', arguments: { text: question.slice(0, 40), min_score: 3 } }));
+            send('step', step('tool_call', { round: 1, call_id: 'call_1_0', name: 'search_tenders', arguments: args }));
             await pause();
             send('step', step('tool_result', { round: 1, call_id: 'call_1_0', name: 'search_tenders', executed: true, is_error: false, elapsed_ms: 120, count: found, search_mode: 'hybrid' }));
             send('step', step('model_request', { round: 2 }));
@@ -143,15 +162,16 @@ export function createAgentHandlers(options: AgentHandlerOptions = {}): HttpHand
               metrics: { prompt_tokens: 3380, prompt_ms: 900, output_tokens: 212, output_ms: 1500 },
             }));
             send('step', step('grounding_check', { round: 2, passed: true, unknown: {} }));
+            send('step', step('result_tables', { round: 2, tables: [{ call_id: 'call_1_0', tool: 'search_tenders', total: found, rows: table.rows.length }] }));
             const elapsed = Date.now() - started;
             send('step', step('run_finished', { outcome: 'answer', elapsed_ms: elapsed }));
-            send('answer', { text, outcome: 'answer' });
+            send('answer', { text, outcome: 'answer', tables: [table] });
             send('done', {
               trace_id: traceId,
               conversation_id: conversationId,
               outcome: 'answer',
               model: MOCK_MODEL,
-              prompt_version: 'v3',
+              prompt_version: 'v4',
               rounds: 2,
               tools: ['search_tenders'],
               input_tokens: 0,

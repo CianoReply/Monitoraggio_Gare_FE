@@ -38,6 +38,9 @@ export interface AgentStep {
   elapsed_ms?: number;
   message?: string;
   metrics?: AgentMetrics;
+  page?: number;
+  rows?: number;
+  tables?: { call_id: string; tool: string; total: number; rows: number }[];
 }
 
 export interface AgentStart {
@@ -49,9 +52,27 @@ export interface AgentDelta {
   text: string;
 }
 
+export interface AgentTenderRow {
+  id: number;
+  publication_number: string;
+  title: string;
+  buyer: string;
+  estimated_value: number | null;
+  currency: string;
+  submission_deadline: string;
+}
+
+export interface AgentResultTable {
+  tool: string;
+  arguments: Record<string, unknown>;
+  total: number;
+  rows: AgentTenderRow[];
+}
+
 export interface AgentAnswer {
   text: string;
   outcome: string;
+  tables?: unknown;
 }
 
 export interface AgentDone {
