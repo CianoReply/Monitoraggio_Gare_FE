@@ -35,6 +35,10 @@ function answerFor(tenders: Tender[]): string {
   ].join('\n');
 }
 
+export function chunks(text: string): string[] {
+  return text.match(/\S+\s*/g) ?? [];
+}
+
 function encode(event: string, data: unknown): Uint8Array {
   return new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
@@ -47,7 +51,7 @@ export function createAgentHandlers(options: AgentHandlerOptions = {}): HttpHand
   let busy = false;
 
   return [
-    http.get(`${base}/health`, () => HttpResponse.json({ status: 'ok', busy, model: MOCK_MODEL, prompt_version: 'v3' })),
+    http.get(`${base}/health`, () => HttpResponse.json({ status: 'ok', busy, model: MOCK_MODEL, prompt_version: 'v3', warm_up: 'ready' })),
 
     http.post(`${base}/ask`, async ({ request }) => {
       let body: { question?: unknown; conversation_id?: unknown };
@@ -112,13 +116,32 @@ export function createAgentHandlers(options: AgentHandlerOptions = {}): HttpHand
             }
             send('step', step('model_request', { round: 1 }));
             await pause(700);
-            send('step', step('model_response', { round: 1, stop: 'tool_calls', text: 'Cerco le gare pertinenti alla domanda.', tool_calls: ['search_tenders'], elapsed_ms: 1800 }));
+            send('step', step('model_response', {
+              round: 1,
+              stop: 'tool_calls',
+              text: 'Cerco le gare pertinenti alla domanda.',
+              tool_calls: ['search_tenders'],
+              elapsed_ms: 1800,
+              metrics: { prompt_tokens: 2140, prompt_ms: 1500, output_tokens: 38, output_ms: 300 },
+            }));
             send('step', step('tool_call', { round: 1, call_id: 'call_1_0', name: 'search_tenders', arguments: { text: question.slice(0, 40), min_score: 3 } }));
             await pause();
             send('step', step('tool_result', { round: 1, call_id: 'call_1_0', name: 'search_tenders', executed: true, is_error: false, elapsed_ms: 120, count: found, search_mode: 'hybrid' }));
             send('step', step('model_request', { round: 2 }));
-            await pause(900);
-            send('step', step('model_response', { round: 2, stop: 'answer', text: '', tool_calls: [], elapsed_ms: 2400 }));
+            await pause(700);
+            for (const piece of chunks(text)) {
+              if (closed || request.signal.aborted) return;
+              send('delta', { text: piece });
+              if (latency) await delay(35);
+            }
+            send('step', step('model_response', {
+              round: 2,
+              stop: 'answer',
+              text: '',
+              tool_calls: [],
+              elapsed_ms: 2400,
+              metrics: { prompt_tokens: 3380, prompt_ms: 900, output_tokens: 212, output_ms: 1500 },
+            }));
             send('step', step('grounding_check', { round: 2, passed: true, unknown: {} }));
             const elapsed = Date.now() - started;
             send('step', step('run_finished', { outcome: 'answer', elapsed_ms: elapsed }));

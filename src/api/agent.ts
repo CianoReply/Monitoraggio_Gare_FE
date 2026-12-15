@@ -2,6 +2,14 @@ export const AGENT_BASE_URL: string = (import.meta.env.VITE_AGENT_BASE_URL ?? '/
 
 export const MAX_QUESTION_CHARS = 4000;
 
+export interface AgentMetrics {
+  prompt_tokens?: number;
+  prompt_ms?: number;
+  output_tokens?: number;
+  output_ms?: number;
+  load_ms?: number;
+}
+
 export interface AgentStep {
   seq: number;
   ts: string;
@@ -29,11 +37,16 @@ export interface AgentStep {
   outcome?: string;
   elapsed_ms?: number;
   message?: string;
+  metrics?: AgentMetrics;
 }
 
 export interface AgentStart {
   conversation_id: string;
   expired: boolean;
+}
+
+export interface AgentDelta {
+  text: string;
 }
 
 export interface AgentAnswer {
@@ -63,11 +76,12 @@ export interface AgentFailure {
 export type AgentEvent =
   | { type: 'start'; data: AgentStart }
   | { type: 'step'; data: AgentStep }
+  | { type: 'delta'; data: AgentDelta }
   | { type: 'answer'; data: AgentAnswer }
   | { type: 'done'; data: AgentDone }
   | { type: 'error'; data: AgentFailure };
 
-const EVENT_TYPES = new Set(['start', 'step', 'answer', 'done', 'error']);
+const EVENT_TYPES = new Set(['start', 'step', 'delta', 'answer', 'done', 'error']);
 
 export class AgentRequestError extends Error {
   readonly status: number;
@@ -193,4 +207,32 @@ export async function askAgent(question: string, conversationId: string | null, 
     reader.releaseLock();
   }
   if (!finished) throw new AgentRequestError(0, MSG_INTERRUPTED);
+}
+
+export type WarmUpState = 'off' | 'running' | 'ready' | 'failed';
+
+export interface AgentHealth {
+  status: string;
+  busy: boolean;
+  model: string;
+  prompt_version: string;
+  warm_up?: WarmUpState;
+}
+
+export async function fetchAgentHealth(signal?: AbortSignal): Promise<AgentHealth | null> {
+  try {
+    const res = await fetch(`${AGENT_BASE_URL}/health`, { signal, cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const body = (await res.json()) as Partial<AgentHealth>;
+    if (typeof body.model !== 'string') return null;
+    return {
+      status: String(body.status ?? ''),
+      busy: body.busy === true,
+      model: body.model,
+      prompt_version: String(body.prompt_version ?? ''),
+      warm_up: body.warm_up,
+    };
+  } catch {
+    return null;
+  }
 }

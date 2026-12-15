@@ -1,4 +1,4 @@
-import type { AgentDone, AgentEvent, AgentStep } from '../api/agent';
+import type { AgentDone, AgentEvent, AgentMetrics, AgentStep } from '../api/agent';
 
 export type StepTone = 'neutral' | 'ok' | 'warn' | 'error';
 export type StepKind = 'info' | 'thinking' | 'model' | 'tool' | 'check' | 'end';
@@ -21,6 +21,8 @@ export interface ChatTurn {
   status: TurnStatus;
   startedAt: number;
   answer?: string;
+  draft?: string;
+  phase?: string;
   outcome?: string;
   error?: string;
   timeline: TimelineItem[];
@@ -121,6 +123,54 @@ export function toolLabel(name: string | undefined): string {
   return (name && TOOL_LABELS[name]) || `Strumento ${name ?? ''}`.trim();
 }
 
+function group(value: number, digits = 0): string {
+  const [whole, fraction] = value.toFixed(digits).split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return fraction && /[1-9]/.test(fraction) ? `${grouped},${fraction}` : grouped;
+}
+
+export const PHASE_START = 'Leggo la domanda';
+export const PHASE_DRAFT = 'Scrivo la risposta';
+
+export function phaseOf(step: AgentStep, current: string | undefined): string | undefined {
+  switch (step.event) {
+    case 'run_started':
+      return PHASE_START;
+    case 'model_request':
+      return (step.round ?? 1) > 1 ? 'Il modello legge i dati trovati' : 'Il modello legge la domanda';
+    case 'tool_call':
+      return 'Consulto i dati di Radar Gare IT';
+    case 'grounding_check':
+    case 'model_response':
+      return step.event === 'model_response' && step.stop === 'tool_calls' ? 'Consulto i dati di Radar Gare IT' : 'Controllo le fonti';
+    case 'feedback':
+      return 'Il modello corregge la bozza';
+    default:
+      return current;
+  }
+}
+
+function rate(tokens: number | undefined, ms: number | undefined): string | null {
+  if (!tokens || !ms) return null;
+  const value = (tokens * 1000) / ms;
+  return group(value, value >= 100 ? 0 : 1);
+}
+
+export function describeSpeed(metrics: AgentMetrics | undefined): string | undefined {
+  if (!metrics) return undefined;
+  const parts: string[] = [];
+  if (metrics.prompt_tokens) {
+    const read = rate(metrics.prompt_tokens, metrics.prompt_ms);
+    parts.push(`letti ${group(metrics.prompt_tokens)} token${read ? ` (${read}/s)` : ''}`);
+  }
+  if (metrics.output_tokens) {
+    const written = rate(metrics.output_tokens, metrics.output_ms);
+    parts.push(`scritti ${group(metrics.output_tokens)}${written ? ` (${written}/s)` : ''}`);
+  }
+  if (metrics.load_ms && metrics.load_ms >= 1000) parts.push(`caricamento modello ${seconds(metrics.load_ms)}`);
+  return parts.length ? parts.join(' · ') : undefined;
+}
+
 export function seconds(ms: number | undefined): string {
   const value = (ms ?? 0) / 1000;
   return `${value.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
@@ -178,7 +228,7 @@ export function describeStep(step: AgentStep): TimelineItem | null {
     case 'model_thinking':
       return { id, kind: 'thinking', tone: 'neutral', title: 'Ragionamento del modello', detail: step.thinking };
     case 'model_response': {
-      const meta = seconds(step.elapsed_ms);
+      const meta = [seconds(step.elapsed_ms), describeSpeed(step.metrics)].filter(Boolean).join(' · ');
       if (step.stop === 'tool_calls') {
         return { id, kind: 'model', tone: 'neutral', title: 'Il modello decide quali dati consultare', detail: step.text || undefined, meta };
       }
@@ -250,7 +300,7 @@ export function agentChatReducer(state: AgentChatState, action: AgentChatAction)
         ...state,
         notice: null,
         selectedId: action.id,
-        turns: [...state.turns, { id: action.id, question: action.question, status: 'running', startedAt: action.now, timeline: [] }],
+        turns: [...state.turns, { id: action.id, question: action.question, status: 'running', startedAt: action.now, phase: PHASE_START, timeline: [] }],
       };
     case 'event': {
       const { event } = action;
@@ -264,27 +314,40 @@ export function agentChatReducer(state: AgentChatState, action: AgentChatAction)
       return updateTurn(state, action.id, (turn) => {
         if (turn.status !== 'running') return turn;
         switch (event.type) {
-          case 'step':
-            return { ...turn, timeline: applyStep(turn.timeline, event.data) };
+          case 'step': {
+            const step = event.data;
+            const reset = step.event === 'model_request' || (step.event === 'model_response' && step.stop === 'tool_calls');
+            return {
+              ...turn,
+              timeline: applyStep(turn.timeline, step),
+              phase: phaseOf(step, turn.phase),
+              draft: reset ? undefined : turn.draft,
+            };
+          }
+          case 'delta':
+            return typeof event.data.text === 'string' && event.data.text
+              ? { ...turn, draft: (turn.draft ?? '') + event.data.text, phase: PHASE_DRAFT }
+              : turn;
           case 'answer':
-            return { ...turn, answer: event.data.text, outcome: event.data.outcome };
+            return { ...turn, answer: event.data.text, outcome: event.data.outcome, draft: undefined };
           case 'done':
             return { ...turn, status: 'done', done: event.data, outcome: event.data.outcome };
           case 'error':
-            return { ...turn, status: 'failed', error: event.data.message };
+            return { ...turn, status: 'failed', draft: undefined, error: event.data.message };
           default:
             return turn;
         }
       });
     }
     case 'fail':
-      return updateTurn(state, action.id, (turn) => (turn.status === 'running' ? { ...turn, status: 'failed', error: action.message } : turn));
+      return updateTurn(state, action.id, (turn) => (turn.status === 'running' ? { ...turn, status: 'failed', draft: undefined, error: action.message } : turn));
     case 'stop':
       return updateTurn(state, action.id, (turn) =>
         turn.status === 'running'
           ? {
               ...turn,
               status: 'stopped',
+              draft: undefined,
               error: MSG_STOPPED,
               timeline: [...turn.timeline.map((item) => ({ ...item, pending: false })), { id: 'stopped', kind: 'end', tone: 'warn', title: 'Domanda interrotta' }],
             }

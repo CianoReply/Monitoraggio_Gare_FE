@@ -151,4 +151,23 @@ describe('pagina Assistente', () => {
     await user.click(toggle);
     expect(screen.getByRole('button', { name: 'Nascondi il ragionamento' })).toHaveAttribute('aria-expanded', 'true');
   });
+
+  it('mostra il modello in uso e lo stato della preparazione', async () => {
+    render(<AssistantPage />);
+    expect(await screen.findByText('simulatore:demo')).toBeInTheDocument();
+    expect(screen.getByText('Modello')).toBeInTheDocument();
+  });
+
+  it('servizio spento: lo dice accanto al titolo', async () => {
+    server.use(http.get('/agent/health', () => HttpResponse.error()));
+    render(<AssistantPage />);
+    expect(await screen.findByText('Assistente non raggiungibile')).toBeInTheDocument();
+  });
+
+  it('modello in preparazione: stato in evidenza', async () => {
+    server.use(http.get('/agent/health', () => HttpResponse.json({ status: 'ok', busy: false, model: 'ollama:qwen3.6:35b', prompt_version: 'v3', warm_up: 'running' })));
+    render(<AssistantPage />);
+    expect(await screen.findByText('Preparazione del modello')).toBeInTheDocument();
+    expect(screen.getByText('qwen3.6:35b')).toBeInTheDocument();
+  });
 });

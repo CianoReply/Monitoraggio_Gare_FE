@@ -53,7 +53,7 @@ export function AgentTimeline({ turn, now }: AgentTimelineProps) {
             <span className={`${styles.dot} ${styles.pulse}`} aria-hidden="true" />
             <div className={styles.body}>
               <p className={styles.title}>
-                Elaborazione in corso <span className="data">{Math.max(0, Math.floor((now - turn.startedAt) / 1000))} s</span>
+                {turn.phase ?? 'Elaborazione in corso'} <span className="data">{Math.max(0, Math.floor((now - turn.startedAt) / 1000))} s</span>
               </p>
             </div>
           </li>

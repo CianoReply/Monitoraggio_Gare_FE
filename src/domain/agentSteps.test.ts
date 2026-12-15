@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentStep } from '../api/agent';
-import { agentChatReducer, applyStep, describeArguments, describeStep, INITIAL_CHAT, isRunning, MSG_EXPIRED, MSG_STOPPED, selectedTurn, type AgentChatState } from './agentSteps';
+import { agentChatReducer, applyStep, describeArguments, describeSpeed, describeStep, INITIAL_CHAT, isRunning, MSG_EXPIRED, MSG_STOPPED, PHASE_DRAFT, PHASE_START, selectedTurn, type AgentChatState, type AgentChatAction } from './agentSteps';
 
 const step = (fields: Partial<AgentStep> & { event: string }, seq = 1): AgentStep => ({ seq, ts: '2026-10-13T09:00:00Z', ...fields });
 
@@ -107,5 +107,36 @@ describe('stato della conversazione', () => {
     expect(selectedTurn(state)?.question).toBe('Prima');
     expect(agentChatReducer(state, { type: 'select', id: 'nessuno' })).toBe(state);
     expect(agentChatReducer(state, { type: 'reset' })).toEqual(INITIAL_CHAT);
+  });
+
+  it('la bozza cresce con i delta, si azzera a ogni passaggio e lascia il posto alla risposta', () => {
+    const event = (e: Extract<AgentChatAction, { type: 'event' }>['event']): AgentChatAction => ({ type: 'event', id: 'q1', event: e });
+    let state = asked();
+    expect(selectedTurn(state)?.phase).toBe(PHASE_START);
+    state = agentChatReducer(state, event({ type: 'step', data: step({ event: 'model_request', round: 1 }) }));
+    expect(selectedTurn(state)?.phase).toBe('Il modello legge la domanda');
+    state = agentChatReducer(state, event({ type: 'delta', data: { text: 'Cerco ' } }));
+    expect(selectedTurn(state)).toMatchObject({ draft: 'Cerco ', phase: PHASE_DRAFT });
+    state = agentChatReducer(state, event({ type: 'step', data: step({ event: 'model_response', round: 1, stop: 'tool_calls' }, 2) }));
+    expect(selectedTurn(state)?.draft).toBeUndefined();
+    state = agentChatReducer(state, event({ type: 'step', data: step({ event: 'tool_call', call_id: 'c1', name: 'search_tenders' }, 3) }));
+    expect(selectedTurn(state)?.phase).toBe('Consulto i dati di Radar Gare IT');
+    state = agentChatReducer(state, event({ type: 'step', data: step({ event: 'model_request', round: 2 }, 4) }));
+    expect(selectedTurn(state)?.phase).toBe('Il modello legge i dati trovati');
+    state = agentChatReducer(state, event({ type: 'delta', data: { text: 'La gara ' } }));
+    state = agentChatReducer(state, event({ type: 'delta', data: { text: '612408-2026.' } }));
+    expect(selectedTurn(state)?.draft).toBe('La gara 612408-2026.');
+    state = agentChatReducer(state, event({ type: 'step', data: step({ event: 'grounding_check', round: 2, passed: true }, 5) }));
+    expect(selectedTurn(state)).toMatchObject({ draft: 'La gara 612408-2026.', phase: 'Controllo le fonti' });
+    state = agentChatReducer(state, event({ type: 'answer', data: { text: 'Risposta controllata.', outcome: 'answer' } }));
+    expect(selectedTurn(state)).toMatchObject({ answer: 'Risposta controllata.', draft: undefined });
+  });
+
+  it('descrive la velocità del modello locale', () => {
+    expect(describeSpeed({ prompt_tokens: 3380, prompt_ms: 900, output_tokens: 212, output_ms: 1500, load_ms: 4200 })).toBe('letti 3.380 token (3.756/s) · scritti 212 (141/s) · caricamento modello 4,2 s');
+    expect(describeSpeed({ output_tokens: 12, output_ms: 1600 })).toBe('scritti 12 (7,5/s)');
+    expect(describeSpeed({ load_ms: 200 })).toBeUndefined();
+    expect(describeSpeed(undefined)).toBeUndefined();
+    expect(describeStep(step({ event: 'model_response', stop: 'answer', elapsed_ms: 2400, metrics: { prompt_tokens: 1000, prompt_ms: 4000 } }))?.meta).toBe('2,4 s · letti 1.000 token (250/s)');
   });
 });

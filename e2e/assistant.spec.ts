@@ -31,12 +31,24 @@ test.describe('tab Assistente', () => {
     await page.getByRole('button', { name: 'Quali gare scadono nei prossimi 7 giorni?' }).click();
     const panel = page.getByRole('complementary', { name: 'Ragionamento dell’agente' });
     await expect(panel.getByText('Domanda ricevuta')).toBeVisible();
-    await expect(panel.getByText(/Elaborazione in corso/)).toBeVisible();
+    await expect(panel.getByText(/Il modello legge|Consulto i dati|Scrivo la risposta/).first()).toBeVisible();
     await expect(panel.getByText('Controllo delle fonti: superato')).toBeVisible({ timeout: 15_000 });
     const answer = page.getByRole('article', { name: /Risposta a:/ });
     await expect(answer.getByRole('table')).toBeVisible();
     await expect(answer.getByText('Contenuto generato con IA, da verificare sulle fonti')).toBeVisible();
     await expect(panel.getByText(/Traccia/)).toBeVisible();
+  });
+
+  test('la bozza compare mentre il modello scrive e lascia il posto alla risposta controllata', async ({ page }) => {
+    await page.goto('/assistente');
+    await expect(page.getByText('simulatore:demo', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Quali gare scadono nei prossimi 7 giorni?' }).click();
+    await expect(page.getByText(/Bozza in scrittura/)).toBeVisible({ timeout: 15_000 });
+    const answer = page.getByRole('article', { name: /Risposta a:/ });
+    await expect(answer.getByText('Contenuto generato con IA, da verificare sulle fonti')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/Bozza in scrittura/)).toHaveCount(0);
+    const panel = page.getByRole('complementary', { name: 'Ragionamento dell’agente' });
+    await expect(panel.getByText(/letti 3\.380 token/)).toBeVisible();
   });
 
   test('errore del servizio con ?demo=errore', async ({ page }) => {
