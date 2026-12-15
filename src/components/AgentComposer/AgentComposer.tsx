@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { MAX_QUESTION_CHARS } from '../../api/agent';
 import styles from './AgentComposer.module.css';
 
@@ -20,6 +20,12 @@ export function AgentComposer({ running, onAsk, onStop }: AgentComposerProps) {
     el.style.height = 'auto';
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
   }, [value]);
+
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    if (wasRunning.current && !running) field.current?.focus({ preventScroll: true });
+    wasRunning.current = running;
+  }, [running]);
 
   const canSend = !running && value.trim().length > 0;
 

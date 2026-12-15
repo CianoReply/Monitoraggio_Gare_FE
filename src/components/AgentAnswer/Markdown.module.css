@@ -67,3 +67,21 @@
 .table tbody tr:last-child td {
   border-bottom: 0;
 }
+
+.tender {
+  display: inline;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tender:hover {
+  text-decoration-thickness: 2px;
+}

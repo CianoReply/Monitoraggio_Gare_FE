@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { fetchAgentHealth, type AgentHealth } from '../api/agent';
-import { useAgentChat } from '../app/useAgentChat';
+import { api } from '../api/endpoints';
+import { useAgentChat } from '../app/agentChatContext';
+import { detailUrl } from '../app/navigation';
+import { IconRadar } from '../components/icons';
+import { useToast } from '../components/Toast/toastContext';
 import { AgentComposer } from '../components/AgentComposer/AgentComposer';
 import { Markdown } from '../components/AgentAnswer/Markdown';
 import { AgentTimeline } from '../components/AgentTimeline/AgentTimeline';
@@ -90,8 +95,15 @@ function status(turn: ChatTurn | undefined): string {
 interface TurnViewProps {
   turn: ChatTurn;
   selected: boolean;
+  multiple: boolean;
   now: number;
   onShowSteps: () => void;
+  onTender: (publicationNumber: string) => void;
+  onCopy: (text: string) => void;
+}
+
+function clock(ms: number): string {
+  return new Date(ms).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 }
 
 function rounds(count: number | undefined): string | null {
@@ -99,15 +111,24 @@ function rounds(count: number | undefined): string | null {
   return count === 1 ? '1 passaggio' : `${count} passaggi`;
 }
 
-function TurnView({ turn, selected, now, onShowSteps }: TurnViewProps) {
+function TurnView({ turn, selected, multiple, now, onShowSteps, onTender, onCopy }: TurnViewProps) {
   const label = `Risposta a: ${turn.question.slice(0, 60)}`;
+  const highlighted = selected && multiple;
   return (
     <li className={styles.turn}>
       <div className={styles.question}>
         <span className="sr">Tu: </span>
         {turn.question}
+        <span className={`${styles.time} data`}>{clock(turn.startedAt)}</span>
       </div>
-      <article className={styles.answer} aria-label={label}>
+      <article className={`${styles.answer}${highlighted ? ` ${styles.answerSelected}` : ''}`} aria-label={label}>
+        <header className={styles.answerHead}>
+          <span className={styles.avatar} aria-hidden="true">
+            <IconRadar size={15} />
+          </span>
+          <span className={styles.who}>Assistente</span>
+          {turn.status === 'running' && <span className={styles.live}>sta rispondendo</span>}
+        </header>
         {turn.status === 'running' && !turn.draft && <Working turn={turn} now={now} />}
         {turn.status === 'running' && turn.draft && (
           <div className={styles.draft}>
@@ -120,7 +141,7 @@ function TurnView({ turn, selected, now, onShowSteps }: TurnViewProps) {
             </div>
           </div>
         )}
-        {turn.answer && <Markdown text={turn.answer} label={label} />}
+        {turn.answer && <Markdown text={turn.answer} label={label} onTender={onTender} />}
         {!turn.answer && turn.status !== 'running' && turn.error && (
           <p className={turn.status === 'stopped' ? styles.stopped : styles.failed} role={turn.status === 'failed' ? 'alert' : undefined}>
             {turn.error}
@@ -140,9 +161,16 @@ function TurnView({ turn, selected, now, onShowSteps }: TurnViewProps) {
                   .join(' · ')}
               </span>
             )}
-            <button type="button" className={`btn-quiet ${styles.steps}`} aria-pressed={selected} onClick={onShowSteps}>
-              Vedi il ragionamento
-            </button>
+            <span className={styles.actions}>
+              {turn.answer && (
+                <button type="button" className={`btn-quiet ${styles.action}`} onClick={() => onCopy(turn.answer ?? '')}>
+                  Copia
+                </button>
+              )}
+              <button type="button" className={`btn-quiet ${styles.action} ${styles.steps}`} data-single={!multiple} aria-pressed={selected} onClick={onShowSteps}>
+                {highlighted ? 'Ragionamento a destra' : 'Vedi il ragionamento'}
+              </button>
+            </span>
           </footer>
         )}
       </article>
@@ -159,6 +187,11 @@ export function AssistantPage() {
   const now = useNow(running);
   const [panelOpen, setPanelOpen] = useState(false);
   const end = useRef<HTMLDivElement | null>(null);
+  const panel = useRef<HTMLElement | null>(null);
+  const navigate = useNavigate();
+  const toast = useToast();
+  const multiple = state.turns.length > 1;
+  const position = turn ? state.turns.findIndex((item) => item.id === turn.id) + 1 : 0;
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' });
@@ -167,6 +200,30 @@ export function AssistantPage() {
   const showSteps = (id: string) => {
     chat.select(id);
     setPanelOpen(true);
+    window.requestAnimationFrame(() => {
+      panel.current?.scrollTo({ top: 0, behavior: 'smooth' });
+      panel.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  };
+
+  const openTender = async (publicationNumber: string) => {
+    try {
+      const found = await api.search(publicationNumber);
+      const tender = found.find((item) => item.publication_number === publicationNumber) ?? found[0];
+      if (tender) navigate(detailUrl('/assistente', '', tender.id));
+      else toast(`Gara ${publicationNumber} non trovata tra quelle raccolte`);
+    } catch {
+      toast('Non riesco ad aprire la gara: il backend non risponde');
+    }
+  };
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Risposta copiata');
+    } catch {
+      toast('Copia non riuscita');
+    }
   };
 
   return (
@@ -199,6 +256,9 @@ export function AssistantPage() {
 
           {state.turns.length === 0 ? (
             <div className={styles.intro}>
+              <span className={styles.introIcon} aria-hidden="true">
+                <IconRadar size={22} />
+              </span>
               <p className={styles.introTitle}>Cosa vuoi sapere?</p>
               <p className={styles.introText}>L’assistente cerca tra le gare raccolte da Radar Gare IT e risponde solo con dati che può verificare. Puoi partire da un esempio:</p>
               <ul className={styles.examples}>
@@ -214,7 +274,16 @@ export function AssistantPage() {
           ) : (
             <ol className={styles.turns} aria-label="Conversazione">
               {state.turns.map((item) => (
-                <TurnView key={item.id} turn={item} selected={item.id === turn?.id} now={now} onShowSteps={() => showSteps(item.id)} />
+                <TurnView
+                  key={item.id}
+                  turn={item}
+                  selected={item.id === turn?.id}
+                  multiple={multiple}
+                  now={now}
+                  onShowSteps={() => showSteps(item.id)}
+                  onTender={openTender}
+                  onCopy={copy}
+                />
               ))}
             </ol>
           )}
@@ -228,16 +297,21 @@ export function AssistantPage() {
           </p>
         </div>
 
-        <aside id="agent-steps" className={styles.panel} data-open={panelOpen} aria-labelledby="agent-steps-title">
+        <aside ref={panel} id="agent-steps" className={styles.panel} data-open={panelOpen} aria-labelledby="agent-steps-title">
           <div className={styles.panelHead}>
             <h2 id="agent-steps-title" className={styles.panelTitle}>
               Ragionamento dell’agente
             </h2>
-            <p className={styles.panelSub}>Passi in tempo reale, dalla traccia della domanda</p>
+            <p className={styles.panelSub}>
+              {multiple && position > 0 ? `Domanda ${position} di ${state.turns.length} · passi dalla traccia della domanda` : 'Passi in tempo reale, dalla traccia della domanda'}
+            </p>
           </div>
-          <AgentTimeline turn={turn} now={now} />
+          <div key={turn?.id ?? 'vuoto'} className={styles.panelBody}>
+            <AgentTimeline turn={turn} now={now} />
+          </div>
         </aside>
       </div>
+      <Outlet />
     </section>
   );
 }

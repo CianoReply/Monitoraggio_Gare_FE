@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useDecidedTenders, useTodayTenders, useWatchlistTenders } from '../../api/queries';
+import { useAgentRunning } from '../../app/agentChatContext';
 import { activeSection, SECTIONS, type NavState, type SectionId } from '../../app/navigation';
 import styles from './MainTabs.module.css';
 
@@ -17,6 +18,7 @@ export function MainTabs() {
     watch: useWatchlistTenders().data?.length,
     storico: useDecidedTenders().data?.length,
   };
+  const agentRunning = useAgentRunning();
   const nav = useRef<HTMLElement | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const countKey = `${counts.oggi}-${counts.watch}-${counts.storico}`;
@@ -45,6 +47,12 @@ export function MainTabs() {
       {SECTIONS.map((s) => (
         <Link key={s.id} to={s.path} className={styles.tab} aria-current={s.id === active ? 'page' : undefined}>
           {s.label}
+          {s.id === 'assistente' && agentRunning && active !== 'assistente' && (
+            <>
+              <span className={styles.busy} aria-hidden="true" />
+              <span className="sr"> (sta rispondendo)</span>
+            </>
+          )}
           {s.counted && (
             <>
               {' '}

@@ -51,6 +51,20 @@ test.describe('tab Assistente', () => {
     await expect(panel.getByText(/letti 3\.380 token/)).toBeVisible();
   });
 
+  test('la conversazione resta passando da un tab all’altro e i numeri di gara aprono il dettaglio', async ({ page }) => {
+    await page.goto('/assistente');
+    await askExample(page);
+    const nav = page.getByRole('navigation', { name: 'Sezioni principali' });
+    await nav.getByRole('link', { name: /^Oggi/ }).click();
+    await expect(page).toHaveURL(/\/oggi$/);
+    await nav.getByRole('link', { name: 'Assistente', exact: true }).click();
+    const answer = page.getByRole('article', { name: /Risposta a: Quali gare scadono/ });
+    await expect(answer.getByRole('table')).toBeVisible();
+    await answer.getByRole('button', { name: '588214-2026' }).click();
+    await expect(page).toHaveURL(/\/assistente\/gara\/t07$/);
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
   test('errore del servizio con ?demo=errore', async ({ page }) => {
     await page.goto('/assistente?demo=errore');
     await page.getByRole('textbox', { name: 'Domanda per l’assistente' }).fill('Ciao');

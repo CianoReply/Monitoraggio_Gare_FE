@@ -21,7 +21,7 @@ export const router = createBrowserRouter([
       { path: 'osservazione/calendario', element: <WatchlistPage view="calendar" />, children: [detail] },
       { path: 'storico', element: <HistoryPage />, children: [detail] },
       { path: 'cerca', element: <SearchResultsPage />, children: [detail] },
-      { path: 'assistente', element: <AssistantPage /> },
+      { path: 'assistente', element: <AssistantPage />, children: [detail] },
       { path: '*', element: <Navigate to="/oggi" replace /> },
     ],
   },

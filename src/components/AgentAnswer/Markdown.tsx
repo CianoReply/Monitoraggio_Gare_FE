@@ -3,11 +3,29 @@ import { parseMarkdown, safeHref } from '../../domain/markdown';
 import styles from './Markdown.module.css';
 
 const INLINE = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
+const PUBLICATION = /(\b\d{5,8}-20\d{2}\b)/g;
 
-function renderInline(text: string): ReactNode[] {
+type TenderOpener = (publicationNumber: string) => void;
+
+function withTenders(text: string, onTender: TenderOpener | undefined, key: string | number): ReactNode {
+  if (!onTender) return text;
+  const parts = text.split(PUBLICATION);
+  if (parts.length === 1) return text;
+  return parts.map((part, index) =>
+    index % 2 === 1 ? (
+      <button key={`${key}-${index}`} type="button" className={`${styles.tender} data`} onClick={() => onTender(part)} title={`Apri il dettaglio della gara ${part}`}>
+        {part}
+      </button>
+    ) : (
+      part
+    ),
+  );
+}
+
+function renderInline(text: string, onTender?: TenderOpener): ReactNode[] {
   return text.split(INLINE).map((part, index) => {
     if ((part.startsWith('**') && part.endsWith('**') && part.length > 4) || (part.startsWith('__') && part.endsWith('__') && part.length > 4)) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>;
+      return <strong key={index}>{withTenders(part.slice(2, -2), onTender, index)}</strong>;
     }
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       return (
@@ -27,11 +45,11 @@ function renderInline(text: string): ReactNode[] {
         </a>
       );
     }
-    return part;
+    return <span key={index}>{withTenders(part, onTender, index)}</span>;
   });
 }
 
-export function Markdown({ text, label }: { text: string; label: string }) {
+export function Markdown({ text, label, onTender }: { text: string; label: string; onTender?: TenderOpener }) {
   const blocks = parseMarkdown(text);
   return (
     <div className={styles.md}>
@@ -40,7 +58,7 @@ export function Markdown({ text, label }: { text: string; label: string }) {
           case 'heading':
             return (
               <p key={index} className={styles.heading}>
-                {renderInline(block.text)}
+                {renderInline(block.text, onTender)}
               </p>
             );
           case 'list': {
@@ -48,7 +66,7 @@ export function Markdown({ text, label }: { text: string; label: string }) {
             return (
               <List key={index}>
                 {block.items.map((item, itemIndex) => (
-                  <li key={itemIndex}>{renderInline(item)}</li>
+                  <li key={itemIndex}>{renderInline(item, onTender)}</li>
                 ))}
               </List>
             );
@@ -61,7 +79,7 @@ export function Markdown({ text, label }: { text: string; label: string }) {
                     <tr>
                       {block.header.map((cell, cellIndex) => (
                         <th key={cellIndex} scope="col">
-                          {renderInline(cell)}
+                          {renderInline(cell, onTender)}
                         </th>
                       ))}
                     </tr>
@@ -70,7 +88,7 @@ export function Markdown({ text, label }: { text: string; label: string }) {
                     {block.rows.map((row, rowIndex) => (
                       <tr key={rowIndex}>
                         {row.map((cell, cellIndex) => (
-                          <td key={cellIndex}>{renderInline(cell)}</td>
+                          <td key={cellIndex}>{renderInline(cell, onTender)}</td>
                         ))}
                       </tr>
                     ))}
@@ -84,7 +102,7 @@ export function Markdown({ text, label }: { text: string; label: string }) {
                 {block.lines.map((line, lineIndex) => (
                   <span key={lineIndex}>
                     {lineIndex > 0 && <br />}
-                    {renderInline(line)}
+                    {renderInline(line, onTender)}
                   </span>
                 ))}
               </p>
