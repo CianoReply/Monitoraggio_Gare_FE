@@ -23,7 +23,7 @@ export function SearchResultsPage() {
     <section className="sec" aria-live="polite">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Ricerca in Oggi, In osservazione e Storico decisioni</p>
+          <p className="eyebrow">Ricerca in Tutte, In osservazione e Storico decisioni</p>
           <h1 className="title">Risultati per “{query}”</h1>
           <p className="sub data">{ready ? formatResultCount(results.length) : ' '}</p>
         </div>

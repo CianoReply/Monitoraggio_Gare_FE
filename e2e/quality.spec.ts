@@ -3,18 +3,18 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const SCREENS: [string, string][] = [
-  ['Oggi', '/oggi'],
+  ['Tutte', '/tutte'],
   ['In osservazione', '/osservazione'],
   ['Calendario', '/osservazione/calendario'],
   ['Lista settimanale', '/osservazione/calendario?vista=settimane'],
   ['Storico', '/storico'],
-  ['Dettaglio con report', '/oggi/gara/t01'],
+  ['Dettaglio con report', '/tutte/gara/t01'],
   ['Dettaglio senza report', '/storico/gara/t11'],
   ['Ricerca', '/cerca?q=servizi'],
   ['Ricerca senza risultati', '/cerca?q=cybersecurity%20Lombardia'],
 ];
 
-const SECTIONS = ['/oggi', '/osservazione', '/storico'];
+const SECTIONS = ['/tutte', '/osservazione', '/storico'];
 const DEMOS = ['caricamento', 'vuoto', 'errore'];
 
 async function settle(page: Page) {
@@ -51,7 +51,7 @@ test.describe('axe', () => {
     await settle(page);
     await page.getByRole('button', { name: 'Timeline' }).first().click();
     expect(await axe(page)).toEqual([]);
-    await page.goto('/oggi/gara/t01');
+    await page.goto('/tutte/gara/t01');
     await settle(page);
     await page.getByRole('button', { name: 'Contrassegna decisione' }).click();
     expect(await axe(page)).toEqual([]);
@@ -82,7 +82,7 @@ test.describe('responsive: nessuno scroll orizzontale', () => {
     const cols = async () => page.locator('article').first().evaluate((el) => getComputedStyle(el.parentElement!).gridTemplateColumns.split(' ').length);
     for (const [w, n] of [[1440, 3], [768, 2], [390, 1]] as const) {
       await page.setViewportSize({ width: w, height: 900 });
-      await page.goto('/oggi');
+      await page.goto('/tutte');
       await settle(page);
       expect(await cols()).toBe(n);
     }
@@ -108,7 +108,7 @@ test.describe('reduced-motion (§10)', () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('animazioni e transizioni a ~1ms; l’hover non sposta le card', async ({ page }) => {
-    await page.goto('/oggi');
+    await page.goto('/tutte');
     await settle(page);
     const card = page.locator('article').first();
     const timing = await card.evaluate((el) => {
@@ -126,7 +126,7 @@ test.describe('reduced-motion (§10)', () => {
 
 test.describe('durate delle micro-animazioni (§10)', () => {
   test('valori nominali', async ({ page }) => {
-    await page.goto('/oggi');
+    await page.goto('/tutte');
     await settle(page);
     const card = page.locator('article').first();
     expect(await card.evaluate((el) => getComputedStyle(el).animationDuration)).toBe('0.32s');

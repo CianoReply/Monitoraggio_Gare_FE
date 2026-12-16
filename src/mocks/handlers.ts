@@ -16,7 +16,7 @@ const DECISIONS = ['discarded', 'monitored', 'deepened', 'candidate'];
 const WATCH = ['none', 'watching', 'to_deepen', 'candidate', 'discarded'];
 
 function listQuery(url: URL): TenderListQuery | null {
-  if (url.searchParams.get('published') === 'today') return { published: 'today' };
+  if (url.searchParams.get('open') === 'true') return { open: true };
   if (url.searchParams.get('watch') === 'active') return { watch: 'active' };
   if (url.searchParams.get('decided') === 'true') return { decided: true };
   return null;

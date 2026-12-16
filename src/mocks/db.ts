@@ -1,7 +1,7 @@
 // Stato in memoria del backend simulato: vive per la durata della sessione del browser.
 import type { DecisionInput, DocumentsDownloadOutcome, DocumentsDownloadResponse, MonitoringStatus, ReportFieldUpdate, Tender, TenderListQuery, WatchStatus } from '../api/types';
 import { CURRENT_USER } from '../app/useCurrentUser';
-import { addDays } from '../domain/dates';
+import { addDays, daysLeft } from '../domain/dates';
 import { applyDecision } from '../domain/history';
 import { applyFieldUpdateToTender } from '../domain/report';
 import { searchTenders } from '../domain/search';
@@ -10,6 +10,13 @@ import { buildTenders, documentFilePath, PLATFORM_URL } from './fixtures/tenders
 
 /** Esiti fissi per mostrare ogni caso di "Scarica allegati"; le altre gare rilevanti scaricano tutto. */
 const DOWNLOAD_OUTCOMES: Record<string, DocumentsDownloadOutcome> = { t02: 'not_available', t05: 'partial', t10: 'retry_later' };
+
+/** Gare non scadute (oggi compreso), dalla più pertinente e poi dalla scadenza più vicina. */
+function selectOpen(tenders: Tender[], today: string): Tender[] {
+  return tenders
+    .filter((t) => daysLeft(t.submission_deadline, today) >= 0)
+    .sort((a, b) => b.relevance_score - a.relevance_score || a.submission_deadline.localeCompare(b.submission_deadline));
+}
 
 export type DemoState = 'normale' | 'caricamento' | 'vuoto' | 'errore';
 
@@ -49,7 +56,7 @@ export class MockDb {
 
   list(query: TenderListQuery): Tender[] {
     let out: Tender[];
-    if ('published' in query) out = this.tenders.filter((t) => t.publication_date.slice(0, 10) === this.today);
+    if ('open' in query) out = selectOpen(this.tenders, this.today);
     else if ('watch' in query) out = selectActiveWatch(this.tenders, this.today);
     else out = this.tenders.filter((t) => t.decision !== null);
     return this.clone(out);

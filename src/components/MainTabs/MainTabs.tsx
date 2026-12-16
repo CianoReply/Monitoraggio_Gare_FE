@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useDecidedTenders, useTodayTenders, useWatchlistTenders } from '../../api/queries';
+import { useDecidedTenders, useOpenTenders, useWatchlistTenders } from '../../api/queries';
 import { useAgentRunning } from '../../app/agentChatContext';
 import { activeSection, SECTIONS, type NavState, type SectionId } from '../../app/navigation';
 import styles from './MainTabs.module.css';
@@ -14,14 +14,14 @@ export function MainTabs() {
   const location = useLocation();
   const active = activeSection(location.pathname, location.state as NavState | null);
   const counts: Partial<Record<SectionId, number>> = {
-    oggi: useTodayTenders().data?.length,
+    tutte: useOpenTenders().data?.length,
     watch: useWatchlistTenders().data?.length,
     storico: useDecidedTenders().data?.length,
   };
   const agentRunning = useAgentRunning();
   const nav = useRef<HTMLElement | null>(null);
   const [box, setBox] = useState<Box | null>(null);
-  const countKey = `${counts.oggi}-${counts.watch}-${counts.storico}`;
+  const countKey = `${counts.tutte}-${counts.watch}-${counts.storico}`;
 
   useLayoutEffect(() => {
     const el = nav.current;

@@ -42,7 +42,7 @@ describe('ricerca (§8.6)', () => {
   });
 
   it('etichette di sezione', () => {
-    expect(sectionLabel(t01, TODAY)).toBe('Oggi');
+    expect(sectionLabel(t01, TODAY)).toBe('Aperta');
     expect(sectionLabel(t08, TODAY)).toBe('In osservazione');
     expect(sectionLabel(t12, TODAY)).toBe('Storico · Monitorata');
     expect(sectionLabel(arch, TODAY)).toBe('Archivio');

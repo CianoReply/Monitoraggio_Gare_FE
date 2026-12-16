@@ -13,11 +13,11 @@ afterEach(() => vi.unstubAllGlobals());
 describe('api endpoints (contratti §6)', () => {
   it('costruisce le query delle liste', async () => {
     const fetch = mockFetch();
-    await api.listTenders({ published: 'today' });
+    await api.listTenders({ open: true });
     await api.listTenders({ watch: 'active' });
     await api.listTenders({ decided: true });
     expect(fetch.mock.calls.map((c) => c[0])).toEqual([
-      '/api/tenders?published=today',
+      '/api/tenders?open=true',
       '/api/tenders?watch=active',
       '/api/tenders?decided=true',
     ]);

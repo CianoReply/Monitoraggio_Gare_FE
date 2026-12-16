@@ -8,7 +8,7 @@ export function useSearchNavigation() {
   const navigate = useNavigate();
   const onSearch = sectionOfPath(location.pathname) === 'cerca';
   const query = onSearch ? (new URLSearchParams(location.search).get('q') ?? '') : '';
-  const from = (location.state as NavState | null)?.from ?? '/oggi';
+  const from = (location.state as NavState | null)?.from ?? '/tutte';
 
   /** Imposta la query: entra in /cerca (ricordando la sezione di partenza) o la aggiorna. */
   const setQuery = useCallback(

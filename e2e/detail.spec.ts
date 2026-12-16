@@ -2,22 +2,22 @@ import { expect, test } from '@playwright/test';
 
 test.describe('Dettaglio gara (§8.5)', () => {
   test('si apre come pannello sopra la lista con URL condivisibile; Esc chiude e il focus torna al bottone', async ({ page }) => {
-    await page.goto('/oggi');
+    await page.goto('/tutte');
     const openBtn = page.locator('article').first().getByRole('button', { name: 'Apri dettaglio' });
     await openBtn.click();
-    await expect(page).toHaveURL(/\/oggi\/gara\/t01$/);
-    const dialog = page.getByRole('dialog', { name: /Servizi di sviluppo e manutenzione applicativa/ });
+    await expect(page).toHaveURL(/\/tutte\/gara\/t07$/);
+    const dialog = page.getByRole('dialog', { name: /Migrazione in cloud dei servizi applicativi/ });
     await expect(dialog).toBeVisible();
     await expect(dialog).toBeFocused();
-    await expect(page.locator('article')).toHaveCount(6); // la lista resta sotto
+    await expect(page.locator('article')).toHaveCount(10); // la lista resta sotto
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await expect(page).toHaveURL(/\/oggi$/);
+    await expect(page).toHaveURL(/\/tutte$/);
     await expect(openBtn).toBeFocused();
   });
 
   test('il focus resta intrappolato nel pannello', async ({ page }) => {
-    await page.goto('/oggi');
+    await page.goto('/tutte');
     await page.locator('article').nth(1).getByRole('button', { name: 'Apri dettaglio' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeFocused();
@@ -32,9 +32,9 @@ test.describe('Dettaglio gara (§8.5)', () => {
   });
 
   test('velo e bottone × chiudono', async ({ page }) => {
-    await page.goto('/oggi/gara/t03');
+    await page.goto('/tutte/gara/t03');
     await page.getByRole('dialog').getByRole('button', { name: 'Chiudi dettaglio' }).click();
-    await expect(page).toHaveURL(/\/oggi$/);
+    await expect(page).toHaveURL(/\/tutte$/);
     await page.goto('/storico/gara/t11');
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.mouse.click(50, 500); // sul velo
@@ -50,7 +50,7 @@ test.describe('Dettaglio gara (§8.5)', () => {
   });
 
   test('metadati, link TED, documenti e conteggi', async ({ page }) => {
-    await page.goto('/oggi/gara/t01');
+    await page.goto('/tutte/gara/t01');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('N. TED 612408-2026');
     await expect(dialog).toContainText('CPV 72200000, 72260000');
@@ -64,7 +64,8 @@ test.describe('Dettaglio gara (§8.5)', () => {
   });
 
   test('confermando o correggendo tutti i campi il report diventa verificato ovunque', async ({ page }) => {
-    await page.goto('/oggi');
+    test.setTimeout(60_000);
+    await page.goto('/tutte');
     await page.locator('article').filter({ hasText: 'Servizi di connettività' }).getByRole('button', { name: 'Apri dettaglio' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Report da verificare')).toBeVisible();
@@ -87,11 +88,11 @@ test.describe('Dettaglio gara (§8.5)', () => {
     await expect(dialog.locator('footer')).toHaveText(/^Contenuto generato con IA — revisionato da [A-Z]\. \w+, \d+ \w+ \d{4}$/);
     await page.keyboard.press('Escape');
     await expect(page.locator('article').filter({ hasText: 'Servizi di connettività' })).toContainText('Report verificato');
-    await expect(page.getByRole('button', { name: 'Da verificare 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Da verificare 3' })).toBeVisible();
   });
 
   test('Esc durante una correzione annulla solo la modifica', async ({ page }) => {
-    await page.goto('/oggi/gara/t01');
+    await page.goto('/tutte/gara/t01');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Correggi' }).first().click();
     await page.keyboard.press('Escape');
@@ -100,7 +101,7 @@ test.describe('Dettaglio gara (§8.5)', () => {
   });
 
   test('una decisione dal dettaglio compare subito in Storico', async ({ page }) => {
-    await page.goto('/oggi/gara/t03');
+    await page.goto('/tutte/gara/t03');
     const dialog = page.getByRole('dialog');
     const trigger = dialog.getByRole('button', { name: 'Contrassegna decisione' });
     await trigger.click();
@@ -128,17 +129,17 @@ test.describe('Dettaglio gara (§8.5)', () => {
 
   test('"Tieni d’occhio" e "Condividi"', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/oggi/gara/t05');
+    await page.goto('/tutte/gara/t05');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Tieni d’occhio' }).click();
     await expect(dialog.getByRole('button', { name: 'In osservazione' })).toHaveAttribute('aria-pressed', 'true');
     await dialog.getByRole('button', { name: 'Condividi' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Link alla gara copiato negli appunti' })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:5173/oggi/gara/t05');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:5173/tutte/gara/t05');
   });
 
   test('"Scarica allegati": spinner, esito del backend e file apribile', async ({ page }) => {
-    await page.goto('/oggi/gara/t01');
+    await page.goto('/tutte/gara/t01');
     const dialog = page.getByRole('dialog');
     const section = dialog.locator('section', { has: page.getByRole('heading', { name: 'Documenti di gara' }) });
     await expect(section).toContainText('3/4 scaricati');
@@ -153,7 +154,7 @@ test.describe('Dettaglio gara (§8.5)', () => {
   });
 
   test('"Scarica allegati" quando la piattaforma non lo consente mostra il link', async ({ page }) => {
-    await page.goto('/oggi/gara/t02');
+    await page.goto('/tutte/gara/t02');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Scarica allegati' }).click();
     const msg = dialog.getByText(/non consente il download automatico/);

@@ -1,5 +1,6 @@
 // Ricerca globale — HANDOFF.md §8.6.
 import type { Tender } from '../api/types';
+import { daysLeft } from './dates';
 import { deriveReportStatus, REPORT_STATUS_META } from './report';
 import { DECISION_META } from './history';
 import { isActiveWatch } from './watchlist';
@@ -13,11 +14,11 @@ export function tokenize(query: string): string[] {
   return normalize(query.trim()).split(/\s+/).filter(Boolean);
 }
 
-/** Sezione in cui si trova la gara: "Storico · {esito}", "In osservazione", "Oggi" o "Archivio". */
+/** Sezione in cui si trova la gara: "Storico · {esito}", "In osservazione", "Aperta" o "Archivio" (scaduta). */
 export function sectionLabel(t: Tender, today: string): string {
   if (t.decision) return `Storico · ${DECISION_META[t.decision.status].label}`;
   if (isActiveWatch(t, today)) return 'In osservazione';
-  if (t.publication_date.slice(0, 10) === today) return 'Oggi';
+  if (daysLeft(t.submission_deadline, today) >= 0) return 'Aperta';
   return 'Archivio';
 }
 

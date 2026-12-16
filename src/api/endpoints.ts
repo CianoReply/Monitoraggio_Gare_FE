@@ -11,7 +11,7 @@ import type {
 } from './types';
 
 function listQueryString(query: TenderListQuery): string {
-  if ('published' in query) return `published=${query.published}`;
+  if ('open' in query) return 'open=true';
   if ('watch' in query) return `watch=${query.watch}`;
   return 'decided=true';
 }

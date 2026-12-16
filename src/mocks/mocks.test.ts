@@ -48,9 +48,9 @@ describe('fixture (§6)', () => {
     expect(byId.t10.report_status).toBe('to_review');
   });
 
-  it('frase di Oggi: 6 gare, 3 rilevanti, 2 in scadenza', () => {
-    const today = all.filter((t) => t.publication_date === TODAY);
-    expect(digestCounts(today, TODAY)).toEqual({ total: 6, relevant: 3, expiring: 2 });
+  it('frase di Tutte: 10 gare aperte, 6 rilevanti, 4 in scadenza', () => {
+    const open = new MockDb(TODAY).list({ open: true });
+    expect(digestCounts(open, TODAY)).toEqual({ total: 10, relevant: 6, expiring: 4 });
   });
 
   it('sposta tutte le date mantenendo gli scarti in giorni', () => {
@@ -67,10 +67,10 @@ describe('fixture (§6)', () => {
 });
 
 describe('MockDb', () => {
-  it('liste: oggi, osservazione attiva, decise', () => {
+  it('liste: aperte, osservazione attiva, decise', () => {
     const db = new MockDb(TODAY);
     const ids = (l: Tender[]) => l.map((t) => t.id);
-    expect(ids(db.list({ published: 'today' }))).toEqual(['t01', 't02', 't03', 't04', 't05', 't06']);
+    expect(ids(db.list({ open: true }))).toEqual(['t07', 't01', 't08', 't05', 't03', 't09', 't02', 't10', 't04', 't06']);
     expect(ids(db.list({ watch: 'active' }))).toEqual(['t07', 't08', 't09', 't10']);
     expect(ids(db.list({ decided: true }))).toEqual(['t09', 't11', 't12', 't13']);
   });
@@ -140,7 +140,7 @@ describe('handler MSW (contratti §6 e ?demo=)', () => {
   });
 
   it('GET /tenders con le tre query', async () => {
-    expect((await json<Tender[]>('/tenders?published=today')).body).toHaveLength(6);
+    expect((await json<Tender[]>('/tenders?open=true')).body).toHaveLength(10);
     expect((await json<Tender[]>('/tenders?watch=active')).body).toHaveLength(4);
     expect((await json<Tender[]>('/tenders?decided=true')).body).toHaveLength(4);
     expect((await json('/tenders')).status).toBe(400);
@@ -155,7 +155,7 @@ describe('handler MSW (contratti §6 e ?demo=)', () => {
 
   it('?demo=caricamento non risponde mai', async () => {
     demo = 'caricamento';
-    const pending = fetch(url('/tenders?published=today'));
+    const pending = fetch(url('/tenders?open=true'));
     const outcome = await Promise.race([pending.then(() => 'risposta'), new Promise((r) => setTimeout(() => r('in attesa'), 150))]);
     expect(outcome).toBe('in attesa');
   });

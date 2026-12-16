@@ -13,7 +13,7 @@ Frontend della web app interna che monitora le gare d'appalto IT pubblicate su T
 npm install && npm run dev
 ```
 
-L'app risponde su http://localhost:5173 e si apre su **/oggi**. Per default l'API è simulata nel browser con MSW: non serve nessun backend.
+L'app risponde su http://localhost:5173 e si apre su **/tutte**. Per default l'API è simulata nel browser con MSW: non serve nessun backend.
 
 | Comando | Cosa fa |
 |---|---|
@@ -28,7 +28,7 @@ Al primo uso di `npm run e2e` va installato il browser con `npx playwright insta
 
 ## Stati demo: `?demo=`
 
-Aggiungendo `?demo=` all'indirizzo di una sezione, l'API simulata forza uno stato. Vale per Oggi, In osservazione, Storico e per la barra di stato del monitoraggio.
+Aggiungendo `?demo=` all'indirizzo di una sezione, l'API simulata forza uno stato. Vale per Tutte, In osservazione, Storico e per la barra di stato del monitoraggio.
 
 | Parametro | Effetto |
 |---|---|
@@ -37,7 +37,7 @@ Aggiungendo `?demo=` all'indirizzo di una sezione, l'API simulata forza uno stat
 | `?demo=errore` | le liste rispondono 500: si vedono i messaggi di errore; la barra dice "Monitoraggio fallito alle 06:00" |
 
 Esempi:
-- http://localhost:5173/oggi?demo=errore
+- http://localhost:5173/tutte?demo=errore
 - http://localhost:5173/osservazione?demo=vuoto
 - http://localhost:5173/storico?demo=caricamento
 
@@ -58,6 +58,10 @@ VITE_USE_MOCKS=false
 - `VITE_USE_MOCKS`: con `false` il simulatore MSW non parte e le chiamate vanno al backend.
 
 I contratti (tipi e percorsi) sono quelli del §6 di `HANDOFF.md`, in `src/api/types.ts` e `src/api/endpoints.ts`. Le mutazioni sono ottimistiche: la UI si aggiorna subito e poi si riallinea con la risposta del server.
+
+## Tab Tutte
+
+Il primo tab, **Tutte** (`/tutte`), mostra tutte le gare non scadute presenti nel database, escluse quelle scartate dal filtro automatico, dalla più pertinente (`GET /api/tenders?open=true`, T8.1 del backend). Sopra le card la frase "Ci sono N gare aperte, di cui X rilevanti e Y in scadenza entro 7 giorni" e i filtri Tutte, Rilevanti, Pubblicate oggi, In scadenza, Da verificare. I vecchi indirizzi `/oggi` e `/oggi/gara/:id` portano a `/tutte`.
 
 ## Allegati di gara
 
@@ -110,7 +114,7 @@ src/
   domain/      regole pure con test: date, formati, urgenza, report, filtri, lane, storico, ricerca, calendario
   styles/      token, stili globali, bottoni, intestazioni di pagina, animazioni
   components/  un componente per cartella, con il proprio CSS Module
-  pages/       Oggi, In osservazione (pipeline e calendario), Storico, Ricerca, Assistente
+  pages/       Tutte, In osservazione (pipeline e calendario), Storico, Ricerca, Assistente
 e2e/           test Playwright
 scripts/       screenshot e verifiche manuali con Playwright
 ```

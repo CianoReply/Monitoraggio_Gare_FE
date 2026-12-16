@@ -11,7 +11,7 @@ function setup() {
   const qc = new QueryClient();
   const a = makeTender({ id: 'a' });
   const b = makeTender({ id: 'b', watch_status: 'watching' });
-  qc.setQueryData(queryKeys.today, [a, b]);
+  qc.setQueryData(queryKeys.open, [a, b]);
   qc.setQueryData(queryKeys.watch, [b]);
   qc.setQueryData(queryKeys.decided, []);
   qc.setQueryData(queryKeys.search('gara'), [a]);
@@ -26,7 +26,7 @@ describe('aggiornamento ottimistico della cache', () => {
     const { qc } = setup();
     patchTenderInCache(qc, 'a', (t) => applyWatchStatus(t, 'watching', TODAY), { watch: 'add' });
     expect(ids(qc, queryKeys.watch)).toEqual(['b', 'a']);
-    expect(qc.getQueryData<Tender[]>(queryKeys.today)![0].watch_status).toBe('watching');
+    expect(qc.getQueryData<Tender[]>(queryKeys.open)![0].watch_status).toBe('watching');
     expect(qc.getQueryData<Tender[]>(queryKeys.search('gara'))![0].watched_at).toBe(TODAY);
     expect(qc.getQueryData<Tender>(queryKeys.tender('a'))!.watch_status).toBe('watching');
   });
@@ -35,7 +35,7 @@ describe('aggiornamento ottimistico della cache', () => {
     const { qc } = setup();
     patchTenderInCache(qc, 'b', (t) => applyWatchStatus(t, 'none', TODAY), { watch: 'remove' });
     expect(ids(qc, queryKeys.watch)).toEqual([]);
-    expect(qc.getQueryData<Tender[]>(queryKeys.today)![1].watch_status).toBe('none');
+    expect(qc.getQueryData<Tender[]>(queryKeys.open)![1].watch_status).toBe('none');
   });
 
   it('una decisione entra subito nello storico', () => {

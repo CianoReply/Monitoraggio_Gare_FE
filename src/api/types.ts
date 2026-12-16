@@ -73,7 +73,7 @@ export interface MonitoringStatus {
 }
 
 export type TenderListQuery =
-  | { published: 'today' }
+  | { open: true }
   | { watch: 'active' }
   | { decided: true };
 

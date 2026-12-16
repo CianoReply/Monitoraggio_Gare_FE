@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
-import { useMonitoringStatus, useTodayTenders } from '../api/queries';
+import { useMonitoringStatus, useOpenTenders } from '../api/queries';
 import { useDetailNavigation } from '../app/useDetailNavigation';
 import { useRetry } from '../app/useRetry';
 import { useTenderActions } from '../app/useTenderActions';
 import { useToday } from '../app/useToday';
-import { DailyDigestHeader } from '../components/DailyDigestHeader/DailyDigestHeader';
+import { AllTendersHeader } from '../components/AllTendersHeader/AllTendersHeader';
 import { DigestSummary } from '../components/DigestSummary/DigestSummary';
 import { FilterChips } from '../components/FilterChips/FilterChips';
 import { IconInbox, IconRefresh, IconWarning } from '../components/icons';
@@ -13,14 +13,14 @@ import { Skeleton, SkeletonCard } from '../components/SkeletonCard/SkeletonCard'
 import { StateMessage } from '../components/StateMessage/StateMessage';
 import { TenderCard } from '../components/TenderCard/TenderCard';
 import { TenderGrid } from '../components/TenderGrid/TenderGrid';
-import { lastRunTime, nextRunTime } from '../domain/monitoring';
+import { nextRunTime } from '../domain/monitoring';
 import { digestCounts, filterToday, TODAY_FILTERS, todayFilterCounts, todayFilterLabel, type TodayFilterId } from '../domain/today';
-import styles from './TodayPage.module.css';
+import styles from './AllTendersPage.module.css';
 
-/** Resoconto di oggi — HANDOFF.md §8.1. */
-export function TodayPage() {
+/** Tutte le gare non scadute — HANDOFF.md §8.1, DECISIONS D70. */
+export function AllTendersPage() {
   const today = useToday();
-  const query = useTodayTenders();
+  const query = useOpenTenders();
   const status = useMonitoringStatus().data;
   const [filter, setFilter] = useState<TodayFilterId>('all');
   const { open } = useDetailNavigation();
@@ -35,10 +35,10 @@ export function TodayPage() {
 
   return (
     <section className="sec">
-      <DailyDigestHeader />
+      <AllTendersHeader />
 
       {query.isPending && (
-        <div role="status" aria-busy="true" aria-label="Caricamento del resoconto">
+        <div role="status" aria-busy="true" aria-label="Caricamento delle gare">
           <Skeleton height={30} width="min(640px, 100%)" style={{ marginBottom: 26 }} />
           <div className={styles.skelChips}>
             {[84, 112, 120, 116].map((w) => (
@@ -57,12 +57,8 @@ export function TodayPage() {
         <StateMessage
           variant="error"
           icon={<IconWarning />}
-          title={
-            <>
-              Monitoraggio fallito alle <span className="data">{lastRunTime(status)}</span>.
-            </>
-          }
-          description="Non è stato possibile scaricare le nuove pubblicazioni da TED. Le gare in osservazione e lo storico restano disponibili."
+          title="Non è stato possibile caricare le gare."
+          description="Il backend non ha risposto. Le gare in osservazione e lo storico restano disponibili."
           action={{ label: 'Riprova', onClick: retry, primary: true, icon: <IconRefresh /> }}
         />
       )}
@@ -70,7 +66,7 @@ export function TodayPage() {
       {query.isSuccess && tenders.length === 0 && (
         <StateMessage
           icon={<IconInbox />}
-          title="Nessuna nuova gara pubblicata oggi."
+          title="Nessuna gara aperta."
           description={
             <>
               Il prossimo monitoraggio è previsto alle <span className="data">{nextRunTime(status)}</span>. Nel frattempo puoi seguire le gare già in osservazione.
@@ -102,7 +98,7 @@ export function TodayPage() {
           ) : (
             <StateMessage
               title="Nessuna gara corrisponde a questo filtro"
-              description={`Tra le gare di oggi nessuna rientra in “${todayFilterLabel(filter)}”.`}
+              description={`Tra le gare aperte nessuna rientra in “${todayFilterLabel(filter)}”.`}
               action={{ label: 'Mostra tutte', onClick: () => setFilter('all') }}
             />
           )}

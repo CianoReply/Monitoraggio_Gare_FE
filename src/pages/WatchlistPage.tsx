@@ -83,8 +83,8 @@ export function WatchlistPage({ view }: { view: View }) {
         <StateMessage
           icon={<IconEye size={24} />}
           title="Nessuna gara in osservazione"
-          description="Usa “Tieni d’occhio” su una gara del resoconto di oggi per seguirla qui, insieme alle sue scadenze."
-          action={{ label: 'Vai al resoconto di oggi', onClick: () => navigate('/oggi') }}
+          description="Usa “Tieni d’occhio” su una gara del tab Tutte per seguirla qui, insieme alle sue scadenze."
+          action={{ label: 'Vai a Tutte', onClick: () => navigate('/tutte') }}
         />
       )}
 

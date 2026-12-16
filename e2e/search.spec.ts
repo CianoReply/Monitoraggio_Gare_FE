@@ -2,14 +2,14 @@ import { expect, test } from '@playwright/test';
 
 test.describe('Ricerca globale (§8.6)', () => {
   test('"cybersecurity Lombardia" mostra il messaggio di nessun risultato', async ({ page }) => {
-    await page.goto('/oggi');
+    await page.goto('/tutte');
     await page.getByRole('searchbox', { name: 'Cerca gare' }).fill('cybersecurity Lombardia');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risultati per “cybersecurity Lombardia”');
     await expect(page.getByText('Nessuna gara trovata per ‘cybersecurity Lombardia’. Prova a rimuovere un filtro.')).toBeVisible();
     await expect(page.getByText('Puoi cercare per parole del titolo, nome dell’ente, codice CPV (es. 72200000) o numero di pubblicazione TED.')).toBeVisible();
     await expect(page.getByText('0 gare trovate')).toBeVisible();
     await page.getByRole('button', { name: 'Torna alla sezione' }).click();
-    await expect(page).toHaveURL(/\/oggi$/);
+    await expect(page).toHaveURL(/\/tutte$/);
     await expect(page.getByRole('searchbox', { name: 'Cerca gare' })).toHaveValue('');
   });
 
@@ -23,7 +23,7 @@ test.describe('Ricerca globale (§8.6)', () => {
       await page.getByRole('searchbox', { name: 'Cerca gare' }).fill(q);
       await expect(page.getByText('1 gara trovata')).toBeVisible();
       await expect(page.locator('article h2')).toHaveText([title]);
-      await expect(page.locator('article')).toContainText('Oggi');
+      await expect(page.locator('article')).toContainText('Aperta');
       // i tab restano visibili; resta attivo quello di partenza
       await expect(page.getByRole('link', { name: /Storico decisioni/ })).toHaveAttribute('aria-current', 'page');
     });

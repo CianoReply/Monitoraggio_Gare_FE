@@ -6,7 +6,7 @@ import type { Tender } from './types';
 export const queryKeys = {
   monitoring: ['monitoring'] as const,
   lists: ['tenders'] as const,
-  today: ['tenders', 'today'] as const,
+  open: ['tenders', 'open'] as const,
   watch: ['tenders', 'watch'] as const,
   decided: ['tenders', 'decided'] as const,
   tender: (id: string) => ['tender', id] as const,
@@ -18,8 +18,8 @@ export function useMonitoringStatus() {
   return useQuery({ queryKey: queryKeys.monitoring, queryFn: api.getMonitoringStatus });
 }
 
-export function useTodayTenders() {
-  return useQuery({ queryKey: queryKeys.today, queryFn: () => api.listTenders({ published: 'today' }) });
+export function useOpenTenders() {
+  return useQuery({ queryKey: queryKeys.open, queryFn: () => api.listTenders({ open: true }) });
 }
 
 export function useWatchlistTenders() {

@@ -15,8 +15,8 @@ test.describe('In osservazione: pipeline (§8.2)', () => {
     await expect(lane(page, 'Scadenza imminente').getByLabel('2 gare')).toBeVisible();
   });
 
-  test('"Tieni d’occhio" da Oggi porta la gara nella lane corretta con la data di oggi', async ({ page }) => {
-    await page.goto('/oggi');
+  test('"Tieni d’occhio" da Tutte porta la gara nella lane corretta con la data di oggi', async ({ page }) => {
+    await page.goto('/tutte');
     const today = (await page.locator('.eyebrow').textContent())!; // es. "Mercoledì 14 ottobre 2026"
     await page.locator('article').filter({ hasText: 'Servizi di cybersecurity e SOC' }).getByRole('button', { name: 'Tieni d’occhio' }).click();
     await expect(page.getByRole('link', { name: 'In osservazione 5' })).toBeVisible();
@@ -102,8 +102,8 @@ test.describe('In osservazione: stati (§9)', () => {
     await expect(page.getByLabel('Caricamento gare in osservazione')).toHaveAttribute('aria-busy', 'true');
     await page.goto('/osservazione?demo=vuoto');
     await expect(page.getByText('Nessuna gara in osservazione')).toBeVisible();
-    await page.getByRole('button', { name: 'Vai al resoconto di oggi' }).click();
-    await expect(page).toHaveURL(/\/oggi$/);
+    await page.getByRole('button', { name: 'Vai a Tutte' }).click();
+    await expect(page).toHaveURL(/\/tutte$/);
     await page.goto('/osservazione?demo=errore');
     await expect(page.getByRole('alert')).toContainText('Impossibile caricare le gare in osservazione.');
     await page.getByRole('button', { name: 'Riprova' }).click();

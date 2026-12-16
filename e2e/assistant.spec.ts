@@ -18,7 +18,7 @@ async function askExample(page: Page) {
 
 test.describe('tab Assistente', () => {
   test('il tab porta alla pagina e diventa attivo, senza conteggio', async ({ page }) => {
-    await page.goto('/oggi');
+    await page.goto('/tutte');
     const nav = page.getByRole('navigation', { name: 'Sezioni principali' });
     await nav.getByRole('link', { name: 'Assistente', exact: true }).click();
     await expect(page).toHaveURL(/\/assistente$/);
@@ -58,8 +58,8 @@ test.describe('tab Assistente', () => {
     await page.goto('/assistente');
     await askExample(page);
     const nav = page.getByRole('navigation', { name: 'Sezioni principali' });
-    await nav.getByRole('link', { name: /^Oggi/ }).click();
-    await expect(page).toHaveURL(/\/oggi$/);
+    await nav.getByRole('link', { name: /^Tutte/ }).click();
+    await expect(page).toHaveURL(/\/tutte$/);
     await nav.getByRole('link', { name: 'Assistente', exact: true }).click();
     const answer = page.getByRole('article', { name: /Risposta a: Quali gare scadono/ });
     await expect(answer.getByRole('table')).toBeVisible();

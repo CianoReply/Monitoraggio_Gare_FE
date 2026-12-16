@@ -1,11 +1,10 @@
-// Resoconto di oggi: filtri rapidi e frase di riepilogo — HANDOFF.md §8.1.
+// Tab "Tutte" (gare non scadute): filtri rapidi e frase di riepilogo — HANDOFF.md §8.1, DECISIONS D70.
 import type { Tender } from '../api/types';
 import { daysLeft } from './dates';
 import { deriveReportStatus } from './report';
 import { isRelevant } from './urgency';
-import { isActiveWatch } from './watchlist';
 
-export type TodayFilterId = 'all' | 'relevant' | 'fresh' | 'deadline' | 'review';
+export type TodayFilterId = 'all' | 'relevant' | 'published' | 'deadline' | 'review';
 
 export interface TodayFilterDef {
   id: TodayFilterId;
@@ -16,7 +15,7 @@ export interface TodayFilterDef {
 export const TODAY_FILTERS: TodayFilterDef[] = [
   { id: 'all', label: 'Tutte', test: () => true },
   { id: 'relevant', label: 'Rilevanti', test: (t) => isRelevant(t.relevance_score) },
-  { id: 'fresh', label: 'Nuove oggi', test: (t, today) => !isActiveWatch(t, today) && !t.decision },
+  { id: 'published', label: 'Pubblicate oggi', test: (t, today) => t.publication_date.slice(0, 10) === today },
   {
     id: 'deadline',
     label: 'In scadenza',
@@ -51,7 +50,7 @@ export function todayFilterCounts(tenders: Tender[], today: string): Record<Toda
   return out;
 }
 
-/** I tre numeri della frase "Oggi sono uscite N nuove gare, di cui X rilevanti e Y in scadenza entro 7 giorni." */
+/** I numeri della frase "Ci sono N gare aperte, di cui X rilevanti e Y in scadenza entro 7 giorni." */
 export function digestCounts(tenders: Tender[], today: string): { total: number; relevant: number; expiring: number } {
   const c = todayFilterCounts(tenders, today);
   return { total: tenders.length, relevant: c.relevant, expiring: c.deadline };

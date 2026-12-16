@@ -6,18 +6,18 @@ const tenders = [
   makeTender({ id: 'a', relevance_score: 5, submission_deadline: '2026-10-25T12:00', report: makeReport([0, 3]) }),
   makeTender({ id: 'b', relevance_score: 3, submission_deadline: '2026-10-16T13:00' }),
   makeTender({ id: 'c', relevance_score: 4, submission_deadline: '2026-11-07T12:00', report: makeReport('all') }),
-  makeTender({ id: 'd', relevance_score: 2, submission_deadline: '2026-10-19T12:00' }),
+  makeTender({ id: 'd', relevance_score: 2, submission_deadline: '2026-10-19T12:00', publication_date: '2026-10-02' }),
   makeTender({ id: 'e', relevance_score: 4, submission_deadline: '2026-10-31T12:00', report: makeReport([0]), watch_status: 'watching', watched_at: TODAY }),
-  makeTender({ id: 'f', relevance_score: 1, submission_deadline: '2026-11-03T12:00' }),
+  makeTender({ id: 'f', relevance_score: 1, submission_deadline: '2026-11-03T12:00', publication_date: '2026-09-30' }),
 ];
 
 const ids = (list: { id: string }[]) => list.map((t) => t.id);
 
-describe('filtri di Oggi (§8.1)', () => {
+describe('filtri di Tutte (§8.1, D70)', () => {
   it('Tutte', () => expect(ids(filterToday(tenders, 'all', TODAY))).toEqual(['a', 'b', 'c', 'd', 'e', 'f']));
   it('Rilevanti: punteggio ≥ 4', () => expect(ids(filterToday(tenders, 'relevant', TODAY))).toEqual(['a', 'c', 'e']));
-  it('Nuove oggi: non in osservazione e senza decisione', () =>
-    expect(ids(filterToday(tenders, 'fresh', TODAY))).toEqual(['a', 'b', 'c', 'd', 'f']));
+  it('Pubblicate oggi: data di pubblicazione uguale a oggi', () =>
+    expect(ids(filterToday(tenders, 'published', TODAY))).toEqual(['a', 'b', 'c', 'e']));
   it('In scadenza: 0–7 giorni', () => expect(ids(filterToday(tenders, 'deadline', TODAY))).toEqual(['b', 'd']));
   it('Da verificare: report da verificare', () => expect(ids(filterToday(tenders, 'review', TODAY))).toEqual(['a', 'e']));
 
@@ -26,13 +26,13 @@ describe('filtri di Oggi (§8.1)', () => {
     expect(filterToday([t], 'deadline', TODAY)).toEqual([]);
   });
 
-  it('una gara con decisione non è "nuova"', () => {
-    const t = makeTender({ decision: { status: 'discarded', reason: '', decided_at: TODAY, decided_by: 'F. Ciano' } });
-    expect(filterToday([t], 'fresh', TODAY)).toEqual([]);
+  it('l’ora nella data di pubblicazione non cambia il filtro', () => {
+    const t = makeTender({ publication_date: `${TODAY}T08:30` });
+    expect(filterToday([t], 'published', TODAY)).toHaveLength(1);
   });
 
   it('conteggi dei chip e frase di riepilogo', () => {
-    expect(todayFilterCounts(tenders, TODAY)).toEqual({ all: 6, relevant: 3, fresh: 5, deadline: 2, review: 2 });
+    expect(todayFilterCounts(tenders, TODAY)).toEqual({ all: 6, relevant: 3, published: 4, deadline: 2, review: 2 });
     expect(digestCounts(tenders, TODAY)).toEqual({ total: 6, relevant: 3, expiring: 2 });
   });
 
