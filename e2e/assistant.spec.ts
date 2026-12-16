@@ -68,6 +68,22 @@ test.describe('tab Assistente', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
+  test('"Nuova conversazione" resta visibile scorrendo la chat', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await page.goto('/assistente');
+    await askExample(page);
+    const button = page.getByRole('button', { name: 'Nuova conversazione' });
+    await page.mouse.wheel(0, 3000);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await expect(button).toBeInViewport();
+    const header = await page.locator('header').first().boundingBox();
+    const box = await button.boundingBox();
+    expect(box!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    await button.click();
+    await expect(page.getByText('Cosa vuoi sapere?')).toBeVisible();
+  });
+
   test('errore del servizio con ?demo=errore', async ({ page }) => {
     await page.goto('/assistente?demo=errore');
     await page.getByRole('textbox', { name: 'Domanda per l’assistente' }).fill('Ciao');

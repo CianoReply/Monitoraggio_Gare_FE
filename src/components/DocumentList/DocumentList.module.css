@@ -23,3 +23,87 @@
   font-size: 14px;
   min-width: 0;
 }
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 800ms linear infinite;
+  flex: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.download {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.download .downloadBtn {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 30%, white);
+  color: var(--primary);
+}
+
+.download .downloadBtn:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.download .downloadBtn:disabled {
+  cursor: progress;
+}
+
+.statusSlot:empty {
+  display: none;
+}
+
+.result {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.result :global(.ext) {
+  display: inline;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.result :global(.ext) svg {
+  margin-left: 3px;
+  vertical-align: -2px;
+}
+
+.ok {
+  background: var(--green-bg);
+  color: var(--green-fg);
+}
+
+.warn {
+  background: var(--amber-bg);
+  color: var(--amber-fg);
+}
+
+.info {
+  background: var(--gray-bg);
+  color: var(--gray-fg);
+}
+
+.err {
+  background: var(--red-bg);
+  color: var(--red-fg);
+}
+
+.elapsed {
+  white-space: nowrap;
+}

@@ -2,6 +2,7 @@
 import { request } from './client';
 import type {
   DecisionInput,
+  DocumentsDownloadResponse,
   MonitoringStatus,
   ReportFieldUpdate,
   Tender,
@@ -29,6 +30,9 @@ export const api = {
 
   setDecision: (id: string, body: DecisionInput) =>
     request<Tender>('POST', `/tenders/${encodeURIComponent(id)}/decision`, body),
+
+  downloadDocuments: (id: string) =>
+    request<DocumentsDownloadResponse>('POST', `/tenders/${encodeURIComponent(id)}/documents/download`),
 
   updateReportField: (id: string, fieldId: string, body: ReportFieldUpdate) =>
     request<Tender>(

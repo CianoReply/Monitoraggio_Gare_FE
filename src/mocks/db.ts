@@ -1,12 +1,15 @@
 // Stato in memoria del backend simulato: vive per la durata della sessione del browser.
-import type { DecisionInput, MonitoringStatus, ReportFieldUpdate, Tender, TenderListQuery, WatchStatus } from '../api/types';
+import type { DecisionInput, DocumentsDownloadOutcome, DocumentsDownloadResponse, MonitoringStatus, ReportFieldUpdate, Tender, TenderListQuery, WatchStatus } from '../api/types';
 import { CURRENT_USER } from '../app/useCurrentUser';
 import { addDays } from '../domain/dates';
 import { applyDecision } from '../domain/history';
 import { applyFieldUpdateToTender } from '../domain/report';
 import { searchTenders } from '../domain/search';
 import { applyWatchStatus, selectActiveWatch } from '../domain/watchlist';
-import { buildTenders } from './fixtures/tenders';
+import { buildTenders, documentFilePath, PLATFORM_URL } from './fixtures/tenders';
+
+/** Esiti fissi per mostrare ogni caso di "Scarica allegati"; le altre gare rilevanti scaricano tutto. */
+const DOWNLOAD_OUTCOMES: Record<string, DocumentsDownloadOutcome> = { t02: 'not_available', t05: 'partial', t10: 'retry_later' };
 
 export type DemoState = 'normale' | 'caricamento' | 'vuoto' | 'errore';
 
@@ -76,5 +79,43 @@ export class MockDb {
     if (!t) return null;
     if (!t.report || !t.report.fields.some((f) => f.id === fieldId)) return 'no-field';
     return this.replace(applyFieldUpdateToTender(t, fieldId, update, CURRENT_USER.name, this.today));
+  }
+
+  downloadDocuments(id: string): DocumentsDownloadResponse | null {
+    const t = this.find(id);
+    if (!t) return null;
+    const outcome: DocumentsDownloadOutcome = t.relevance_score <= 2 ? 'not_relevant' : (DOWNLOAD_OUTCOMES[id] ?? 'downloaded');
+    if (outcome === 'not_relevant') {
+      return { outcome, message: 'La gara non è tra quelle rilevanti: gli allegati non vengono scaricati.', downloaded_count: 0, tender: this.clone(t) };
+    }
+    if (outcome === 'not_available') {
+      return {
+        outcome,
+        message: `La piattaforma dell'ente non consente il download automatico degli allegati. Puoi scaricarli dalla pagina della gara: ${PLATFORM_URL}`,
+        downloaded_count: 0,
+        tender: this.clone(t),
+      };
+    }
+    if (outcome === 'retry_later') {
+      return { outcome, message: "La piattaforma dell'ente non risponde in questo momento. Riprova tra qualche minuto.", downloaded_count: 0, tender: this.clone(t) };
+    }
+    const missing = t.documents.filter((d) => d.status === 'unavailable');
+    const fetched = outcome === 'partial' ? [] : missing;
+    const documents = t.documents.map((d, i) =>
+      fetched.includes(d) ? { ...d, status: 'downloaded' as const, file_url: documentFilePath(t.id, i) } : d,
+    );
+    const downloaded = documents.filter((d) => d.status === 'downloaded').length;
+    const next = this.replace({ ...t, documents });
+    const message =
+      outcome === 'partial'
+        ? `Scaricati ${downloaded} allegati su ${documents.length}: ${missing.map((d) => d.name).join(', ')} non è disponibile. Puoi trovarlo su ${PLATFORM_URL}`
+        : `Scaricati ${downloaded} allegati su ${documents.length}.`;
+    return { outcome, message, downloaded_count: fetched.length, tender: next };
+  }
+
+  documentFile(id: string, index: number): { name: string } | 'not-downloaded' | null {
+    const doc = this.find(id)?.documents[index - 1];
+    if (!doc) return null;
+    return doc.status === 'downloaded' ? { name: doc.name } : 'not-downloaded';
   }
 }

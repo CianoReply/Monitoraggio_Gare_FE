@@ -120,3 +120,16 @@ export function useUpdateReportField() {
     onSettled: (_d, _e, { id }) => invalidateTender(qc, id),
   });
 }
+
+/** "Scarica allegati": il backend scarica subito e restituisce la gara aggiornata, che sostituisce ogni copia in cache. */
+export function useDownloadDocuments() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.downloadDocuments(id),
+    onSuccess: (res, id) => {
+      patchTenderInCache(qc, id, () => res.tender);
+      qc.setQueryData(queryKeys.tender(id), res.tender);
+    },
+    onSettled: (_d, _e, id) => invalidateTender(qc, id),
+  });
+}

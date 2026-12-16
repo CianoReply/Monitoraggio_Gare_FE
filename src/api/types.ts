@@ -34,6 +34,16 @@ export interface TenderDocument {
   name: string;
   status: 'downloaded' | 'unavailable';
   url: string; // per 'unavailable': link alla piattaforma dell'ente
+  file_url?: string | null; // "/api/tenders/{id}/documents/{docId}/file" se scaricato
+}
+
+export type DocumentsDownloadOutcome = 'downloaded' | 'partial' | 'not_available' | 'retry_later' | 'not_relevant';
+
+export interface DocumentsDownloadResponse {
+  outcome: DocumentsDownloadOutcome;
+  message: string; // in italiano, da mostrare così com'è
+  downloaded_count: number;
+  tender: Tender;
 }
 
 export interface Report {

@@ -59,13 +59,19 @@ VITE_USE_MOCKS=false
 
 I contratti (tipi e percorsi) sono quelli del §6 di `HANDOFF.md`, in `src/api/types.ts` e `src/api/endpoints.ts`. Le mutazioni sono ottimistiche: la UI si aggiorna subito e poi si riallinea con la risposta del server.
 
+## Allegati di gara
+
+Nel dettaglio di una gara, sezione **Documenti di gara**, il pulsante **Scarica allegati** chiede al backend di scaricare subito gli allegati (`POST /api/tenders/{id}/documents/download`). La chiamata può durare decine di secondi: il pulsante mostra uno spinner e il tempo trascorso. Il messaggio del backend compare così com'è, con i link cliccabili, colorato secondo l'esito (`downloaded`, `partial`, `not_available`, `retry_later`, `not_relevant`); la gara restituita aggiorna subito la lista dei documenti.
+
+Ogni allegato scaricato ha il pulsante **Apri**, che scarica il file da `file_url` con il nome originale (`file_url` è risolto sull'indirizzo di `VITE_API_BASE_URL`). Se il backend risponde 409 il suo messaggio compare in un toast. Senza `file_url` resta il link alla pagina dell'ente.
+
 ## Tab Assistente
 
 Il tab **Assistente** (`/assistente`) è una chat con l'agente in sola lettura del repository Monitoraggio_Gare_Agent. A sinistra domande e risposte, a destra il pannello **Ragionamento dell'agente** con i passi in tempo reale: strumenti chiamati, risultati, controllo delle fonti, tempo impiegato e velocità del modello.
 
 Mentre l'agente lavora la risposta mostra la fase in corso con i secondi trascorsi; quando il modello inizia a scrivere compare la bozza, che lascia il posto alla risposta controllata appena il controllo delle fonti la approva. Sotto il titolo una pastiglia indica il modello in uso e se è ancora in preparazione.
 
-La conversazione resta quando si passa a un altro tab e anche ricaricando la pagina (fino alla chiusura della scheda); "Nuova conversazione" la azzera. I numeri di pubblicazione nelle risposte aprono il dettaglio della gara sopra la chat.
+La conversazione resta quando si passa a un altro tab e anche ricaricando la pagina (fino alla chiusura della scheda); "Nuova conversazione" la azzera: il pulsante resta visibile sotto l'intestazione mentre si scorre la chat. I numeri di pubblicazione nelle risposte aprono il dettaglio della gara sopra la chat.
 
 - Sotto la risposta compare la tabella delle gare trovate, costruita dall'agente con i risultati della ricerca (fino a 100 gare); il testo del modello resta breve.
 - Con il simulatore attivo (predefinito) le risposte sono di prova e usano le gare di esempio. `?demo=errore` simula un errore dell'assistente.
@@ -91,6 +97,7 @@ Tutti gli usi del primario derivano da questa variabile: sfondi tenui, focus, ta
 - **Stato del monitoraggio**: orari fissi (ultimo giro alle 06:12, prossimo alle 06:00).
 - **Link "Apri su TED"**: usano numeri di pubblicazione fittizi, quindi portano a pagine inesistenti.
 - **Piattaforma dell'ente**: URL d'esempio `https://piattaforma-ente.example.it/gare`.
+- **Allegati**: "Scarica allegati" impiega 2–3 secondi e ha esiti fissi per mostrare ogni caso: t02 non consentito, t05 parziale, t10 da riprovare, gare con rilevanza 1–2 non rilevanti, le altre scaricano tutto. "Apri" salva un file di testo di prova.
 - **Assistente**: con il simulatore la risposta è sempre una tabella delle gare di esempio più pertinenti, con passi fissi.
 
 ## Struttura

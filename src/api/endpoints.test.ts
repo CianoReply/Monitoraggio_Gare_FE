@@ -34,11 +34,13 @@ describe('api endpoints (contratti §6)', () => {
     await api.setWatch('t01', { watch_status: 'watching' });
     await api.setDecision('t01', { status: 'candidate' });
     await api.updateReportField('t01', 'f01', { verification_status: 'verified' });
+    await api.downloadDocuments('t01');
     const calls = fetch.mock.calls.map(([url, init]) => [url, init.method, init.body]);
     expect(calls).toEqual([
       ['/api/tenders/t01/watch', 'PUT', '{"watch_status":"watching"}'],
       ['/api/tenders/t01/decision', 'POST', '{"status":"candidate"}'],
       ['/api/tenders/t01/report/fields/f01', 'PATCH', '{"verification_status":"verified"}'],
+      ['/api/tenders/t01/documents/download', 'POST', undefined],
     ]);
   });
 

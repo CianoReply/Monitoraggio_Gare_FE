@@ -1,6 +1,6 @@
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { MonitoringStatus, Tender } from '../api/types';
+import type { DocumentsDownloadResponse, MonitoringStatus, Tender } from '../api/types';
 import { deriveReportStatus } from '../domain/report';
 import { digestCounts } from '../domain/today';
 import { MockDb, parseDemo, type DemoState } from './db';
@@ -178,5 +178,21 @@ describe('handler MSW (contratti §6 e ?demo=)', () => {
     const r = await send('PATCH', '/tenders/t01/report/fields/f03', { value: 'Obbligatorio', verification_status: 'verified' });
     expect(r.body.report!.fields[2]).toMatchObject({ value: 'Obbligatorio', corrected: true, reviewer: 'F. Ciano' });
     expect((await send('PATCH', '/tenders/t02/report/fields/f01', { verification_status: 'verified' })).status).toBe(404);
+  });
+
+  it('POST /tenders/:id/documents/download con i cinque esiti e GET del file', async () => {
+    const download = async (id: string) => json<DocumentsDownloadResponse>(`/tenders/${id}/documents/download`, { method: 'POST' });
+    expect((await download('t05')).body).toMatchObject({ outcome: 'partial', downloaded_count: 0 });
+    expect((await download('t10')).body.outcome).toBe('retry_later');
+    expect((await download('t02')).body.outcome).toBe('not_available');
+    expect((await download('t06')).body.outcome).toBe('not_relevant');
+    expect((await fetch(url('/tenders/t01/documents/4/file'))).status).toBe(409);
+    const done = await download('t01');
+    expect(done.body).toMatchObject({ outcome: 'downloaded', downloaded_count: 1 });
+    expect(done.body.tender.documents[3]).toMatchObject({ status: 'downloaded', file_url: '/api/tenders/t01/documents/4/file' });
+    const file = await fetch(url('/tenders/t01/documents/4/file'));
+    expect(file.status).toBe(200);
+    expect(file.headers.get('Content-Disposition')).toContain('Allegati%20tecnici%20e%20DGUE');
+    expect((await download('nope')).status).toBe(404);
   });
 });

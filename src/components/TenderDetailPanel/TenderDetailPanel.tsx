@@ -13,6 +13,7 @@ import { deriveReportStatus, documentCountLabel, fieldsByGroup, REPORT_STATUS_ME
 import { isActiveWatch } from '../../domain/watchlist';
 import { DecisionMenu } from '../DecisionMenu/DecisionMenu';
 import { DocumentList } from '../DocumentList/DocumentList';
+import { DocumentsDownload } from '../DocumentList/DocumentsDownload';
 import { IconBuilding, IconClose, IconExternal, IconEye, IconShare } from '../icons';
 import { ReportFooter } from '../ReportFooter/ReportFooter';
 import { StatusBadge } from '../StatusBadge/StatusBadge';
@@ -185,6 +186,7 @@ function PanelDialog({ tender: t, onClose }: { tender: Tender; onClose: () => vo
               <h3 id="h-docs">Documenti di gara</h3>
               <span className={`${styles.count} data`}>{documentCountLabel(t.documents)}</span>
             </div>
+            <DocumentsDownload key={t.id} tenderId={t.id} />
             <DocumentList documents={t.documents} />
           </section>
         </div>

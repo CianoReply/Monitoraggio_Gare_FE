@@ -176,3 +176,17 @@ export const IconTimeline = (p: IconProps) => (
     <path d="M7 12h10" />
   </Svg>
 );
+
+export const IconDownload = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 4v11" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M5 20h14" />
+  </Svg>
+);
+
+export const IconPlus = (p: IconProps) => (
+  <Svg strokeWidth={2.2} {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);

@@ -136,4 +136,29 @@ test.describe('Dettaglio gara (§8.5)', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Link alla gara copiato negli appunti' })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:5173/oggi/gara/t05');
   });
+
+  test('"Scarica allegati": spinner, esito del backend e file apribile', async ({ page }) => {
+    await page.goto('/oggi/gara/t01');
+    const dialog = page.getByRole('dialog');
+    const section = dialog.locator('section', { has: page.getByRole('heading', { name: 'Documenti di gara' }) });
+    await expect(section).toContainText('3/4 scaricati');
+    await section.getByRole('button', { name: 'Scarica allegati' }).click();
+    await expect(section.getByRole('button', { name: 'Download in corso…' })).toBeDisabled();
+    await expect(section.getByText(/può richiedere qualche decina di secondi/)).toBeVisible();
+    await expect(section.getByText('Scaricati 4 allegati su 4.')).toBeVisible({ timeout: 10_000 });
+    await expect(section).toContainText('4/4 scaricati');
+    const download = page.waitForEvent('download');
+    await section.getByRole('button', { name: 'Apri Allegati tecnici e DGUE' }).click();
+    expect((await download).suggestedFilename()).toBe('Allegati tecnici e DGUE.txt');
+  });
+
+  test('"Scarica allegati" quando la piattaforma non lo consente mostra il link', async ({ page }) => {
+    await page.goto('/oggi/gara/t02');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Scarica allegati' }).click();
+    const msg = dialog.getByText(/non consente il download automatico/);
+    await expect(msg).toBeVisible({ timeout: 10_000 });
+    await expect(msg.getByRole('link')).toHaveAttribute('href', 'https://piattaforma-ente.example.it/gare');
+  });
 });
+

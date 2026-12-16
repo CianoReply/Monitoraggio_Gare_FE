@@ -79,6 +79,30 @@ export function createHandlers(options: HandlerOptions = {}): HttpHandler[] {
       return t ? HttpResponse.json(t) : notFound();
     }),
 
+    http.post(`${base}/tenders/:id/documents/download`, async ({ params }) => {
+      if (latency) await delay(1800 + Math.round(Math.random() * 1200));
+      const res = db.downloadDocuments(String(params.id));
+      return res ? HttpResponse.json(res) : notFound();
+    }),
+
+    http.get(`${base}/tenders/:id/documents/:docId/file`, async ({ params }) => {
+      await wait();
+      const file = db.documentFile(String(params.id), Number(params.docId));
+      if (!file) return notFound();
+      if (file === 'not-downloaded') {
+        return HttpResponse.json(
+          { error: 'document_not_downloaded', message: 'Il documento non è ancora stato scaricato.' },
+          { status: 409 },
+        );
+      }
+      return new HttpResponse(`Documento di prova: ${file.name}`, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(`${file.name}.txt`)}`,
+        },
+      });
+    }),
+
     http.patch(`${base}/tenders/:id/report/fields/:fieldId`, async ({ params, request }) => {
       const body = (await request.json()) as ReportFieldUpdate;
       if (body?.verification_status !== 'verified') return badRequest();

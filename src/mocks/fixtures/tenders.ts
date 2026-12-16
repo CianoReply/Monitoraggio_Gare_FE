@@ -15,6 +15,7 @@ const DOCS_STD: TenderDocument[] = [
   { name: 'Schema di contratto.pdf', status: 'downloaded', url: '' },
 ];
 const TED_NOTICE: TenderDocument = { name: 'Bando di gara (avviso TED)', status: 'downloaded', url: '' };
+export const documentFilePath = (id: string, index: number) => `/api/tenders/${id}/documents/${index + 1}/file`;
 const unavailable = (name: string): TenderDocument => ({ name, status: 'unavailable', url: PLATFORM_URL });
 
 /** Valori sorgente del report (report.k nel prototipo). `d` sposta una data del prototipo. */
@@ -193,7 +194,7 @@ export function buildTenders(today: string): Tender[] {
       submission_deadline: d(s.submission_deadline),
       watched_at: s.watched_at ? d(s.watched_at) : null,
       decision: s.decision ? { ...s.decision, decided_at: d(s.decision.decided_at) } : null,
-      documents: s.documents.map((doc) => ({ ...doc })),
+      documents: s.documents.map((doc, i) => ({ ...doc, file_url: doc.status === 'downloaded' ? documentFilePath(s.id, i) : null })),
     };
     const report = s.report ? expandReport(shifted, s.report, d) : null;
     const { report: _seed, ...rest } = shifted;
