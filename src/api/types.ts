@@ -13,7 +13,7 @@ export interface Tender {
   cpv_codes: string[];
   estimated_value: number; // euro
   publication_date: string; // ISO date
-  submission_deadline: string; // ISO datetime, es. "2026-10-25T12:00"
+  submission_deadline: string | null; // ISO datetime, es. "2026-10-25T12:00"; null se l'avviso non la indica
   relevance_score: 1 | 2 | 3 | 4 | 5;
   report_status: ReportStatus;
   watch_status: WatchStatus;

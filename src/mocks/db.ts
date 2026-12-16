@@ -1,7 +1,7 @@
 // Stato in memoria del backend simulato: vive per la durata della sessione del browser.
 import type { DecisionInput, DocumentsDownloadOutcome, DocumentsDownloadResponse, MonitoringStatus, ReportFieldUpdate, Tender, TenderListQuery, WatchStatus } from '../api/types';
 import { CURRENT_USER } from '../app/useCurrentUser';
-import { addDays, daysLeft } from '../domain/dates';
+import { addDays, compareDeadlines, daysLeft } from '../domain/dates';
 import { applyDecision } from '../domain/history';
 import { applyFieldUpdateToTender } from '../domain/report';
 import { searchTenders } from '../domain/search';
@@ -15,7 +15,7 @@ const DOWNLOAD_OUTCOMES: Record<string, DocumentsDownloadOutcome> = { t02: 'not_
 function selectOpen(tenders: Tender[], today: string): Tender[] {
   return tenders
     .filter((t) => daysLeft(t.submission_deadline, today) >= 0)
-    .sort((a, b) => b.relevance_score - a.relevance_score || a.submission_deadline.localeCompare(b.submission_deadline));
+    .sort((a, b) => b.relevance_score - a.relevance_score || compareDeadlines(a.submission_deadline, b.submission_deadline));
 }
 
 export type DemoState = 'normale' | 'caricamento' | 'vuoto' | 'errore';

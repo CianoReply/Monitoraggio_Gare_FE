@@ -31,8 +31,10 @@ export function urgency(days: number): StatusMeta {
   return { label: urgencyLabel(days), ...urgencyTone(days) };
 }
 
-export function deadlineUrgency(deadline: string, today: string): StatusMeta {
-  return urgency(daysLeft(deadline, today));
+export const NO_DEADLINE: StatusMeta = { label: 'Scadenza non indicata', tone: 'gray', shape: 'none' };
+
+export function deadlineUrgency(deadline: string | null, today: string): StatusMeta {
+  return deadline === null ? NO_DEADLINE : urgency(daysLeft(deadline, today));
 }
 
 /** Legenda del calendario (§8.3). */

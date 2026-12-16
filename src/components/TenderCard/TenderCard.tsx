@@ -1,6 +1,6 @@
 import type { Tender } from '../../api/types';
 import { useToday } from '../../app/useToday';
-import { formatDate, formatEuro } from '../../domain/format';
+import { formatDate, formatDeadline, formatEuro } from '../../domain/format';
 import { deriveReportStatus, REPORT_STATUS_META } from '../../domain/report';
 import { sectionLabel } from '../../domain/search';
 import { deadlineUrgency } from '../../domain/urgency';
@@ -63,7 +63,7 @@ export function TenderCard({
         </div>
         <div>
           <dt>Scadenza offerte</dt>
-          <dd className="data">{formatDate(tender.submission_deadline)}</dd>
+          <dd className="data">{formatDeadline(tender.submission_deadline)}</dd>
         </div>
       </dl>
 

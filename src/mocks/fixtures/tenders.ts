@@ -37,7 +37,7 @@ interface ReportSeed {
   };
 }
 
-type Seed = Omit<Tender, 'report' | 'report_status'> & { report: ReportSeed | null };
+type Seed = Omit<Tender, 'report' | 'report_status' | 'submission_deadline'> & { submission_deadline: string; report: ReportSeed | null };
 
 const SEEDS: Seed[] = [
   {

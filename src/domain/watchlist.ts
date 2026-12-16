@@ -1,6 +1,6 @@
 // Gare in osservazione: appartenenza, filtri, lane e contrassegni — HANDOFF.md §6, §8.2.
 import type { Tender, WatchStatus } from '../api/types';
-import { daysLeft } from './dates';
+import { compareDeadlines, daysLeft } from './dates';
 import { deriveReportStatus } from './report';
 import type { StatusMeta } from './urgency';
 
@@ -101,7 +101,7 @@ export function groupLanes(tenders: Tender[], today: string, filtersActive: bool
     def,
     items: tenders
       .filter((t) => def.test(t, today))
-      .sort((a, b) => daysLeft(a.submission_deadline, today) - daysLeft(b.submission_deadline, today)),
+      .sort((a, b) => compareDeadlines(a.submission_deadline, b.submission_deadline)),
     emptyMessage: filtersActive ? LANE_FILTERED_EMPTY : def.emptyMessage,
   }));
 }

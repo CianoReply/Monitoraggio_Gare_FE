@@ -26,6 +26,16 @@ export function formatDateTime(iso: string): string {
   return `${formatDate(iso)}, ore ${timeOf(iso)}`;
 }
 
+/** Scadenza in breve; "Non indicata" se l'avviso non la riporta. */
+export function formatDeadline(iso: string | null): string {
+  return iso === null ? 'Non indicata' : formatDate(iso);
+}
+
+/** Scadenza con l'ora; "Non indicata" se l'avviso non la riporta. */
+export function formatDeadlineDateTime(iso: string | null): string {
+  return iso === null ? 'Non indicata' : formatDateTime(iso);
+}
+
 /** "Martedì 13 ottobre 2026" */
 export function formatLongDate(iso: string): string {
   const { y, m, d } = parts(iso);

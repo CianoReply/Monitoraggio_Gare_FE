@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse, type HttpHandler } from 'msw';
 import { AGENT_BASE_URL, MAX_QUESTION_CHARS, type AgentResultTable } from '../api/agent';
 import type { Tender } from '../api/types';
-import { todayIso } from '../domain/dates';
+import { compareDeadlines, todayIso } from '../domain/dates';
 import { parseDemo, type DemoState } from './db';
 import { buildTenders } from './fixtures/tenders';
 
@@ -23,7 +23,7 @@ const MIN_SCORE = 3;
 function relevant(tenders: Tender[]): Tender[] {
   return tenders
     .filter((t) => t.relevance_score >= MIN_SCORE)
-    .sort((a, b) => b.relevance_score - a.relevance_score || a.submission_deadline.localeCompare(b.submission_deadline));
+    .sort((a, b) => b.relevance_score - a.relevance_score || compareDeadlines(a.submission_deadline, b.submission_deadline));
 }
 
 function tableFor(found: Tender[], args: Record<string, unknown>): AgentResultTable {
@@ -38,7 +38,7 @@ function tableFor(found: Tender[], args: Record<string, unknown>): AgentResultTa
       buyer: t.buyer_name,
       estimated_value: t.estimated_value,
       currency: 'EUR',
-      submission_deadline: t.submission_deadline.slice(0, 16).replace('T', ' '),
+      submission_deadline: t.submission_deadline ? t.submission_deadline.slice(0, 16).replace('T', ' ') : '',
     })),
   };
 }

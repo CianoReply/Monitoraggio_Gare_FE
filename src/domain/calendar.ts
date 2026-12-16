@@ -1,7 +1,7 @@
 // Calendario scadenze: griglia del mese e lista settimanale — HANDOFF.md §8.3.
 import type { Tender } from '../api/types';
-import { addDays, daysBetween, daysLeft, fromUtcDay, isoDate, mondayOf, weekday } from './dates';
-import { formatDateTime, MONTHS_SHORT, WEEKDAYS_SHORT } from './format';
+import { addDays, compareDeadlines, daysBetween, daysLeft, fromUtcDay, isoDate, mondayOf, weekday } from './dates';
+import { formatDeadlineDateTime, MONTHS_SHORT, WEEKDAYS_SHORT } from './format';
 import { urgencyTone } from './urgency';
 
 export interface MonthRef {
@@ -34,7 +34,14 @@ export interface CalendarCell {
   day: number;
   inMonth: boolean;
   isToday: boolean;
-  events: Tender[];
+  events: DatedTender[];
+}
+
+/** Gara con scadenza: solo queste compaiono nel calendario. */
+export type DatedTender = Tender & { submission_deadline: string };
+
+export function hasDeadline(t: Tender): t is DatedTender {
+  return t.submission_deadline !== null;
 }
 
 /** Celle della vista mese: settimane da lunedì, righe intere. */
@@ -51,7 +58,7 @@ export function monthCells(ref: MonthRef, tenders: Tender[], today: string): Cal
       day: Number(iso.slice(8, 10)),
       inMonth: monthOf(iso).month0 === ref.month0,
       isToday: iso === today,
-      events: tenders.filter((t) => isoDate(t.submission_deadline) === iso),
+      events: tenders.filter(hasDeadline).filter((t) => isoDate(t.submission_deadline) === iso),
     });
   }
   return cells;
@@ -68,13 +75,13 @@ export function eventTone(t: Tender, today: string) {
 
 /** aria-label completo dell'evento: titolo, ente, scadenza. */
 export function eventAriaLabel(t: Tender): string {
-  return `${t.title}, ${t.buyer_name}, scadenza ${formatDateTime(t.submission_deadline)}`;
+  return `${t.title}, ${t.buyer_name}, scadenza ${formatDeadlineDateTime(t.submission_deadline)}`;
 }
 
 export interface WeekGroup {
   monday: string;
   label: string;
-  items: { tender: Tender; dayNum: number; dow: string }[];
+  items: { tender: DatedTender; dayNum: number; dow: string }[];
 }
 
 function weekRange(monday: string): string {
@@ -96,8 +103,9 @@ function weekPrefix(diff: number): string {
 export function weekGroups(tenders: Tender[], today: string): WeekGroup[] {
   const thisMonday = mondayOf(today);
   const upcoming = tenders
+    .filter(hasDeadline)
     .filter((t) => daysLeft(t.submission_deadline, today) >= 0)
-    .sort((a, b) => daysLeft(a.submission_deadline, today) - daysLeft(b.submission_deadline, today));
+    .sort((a, b) => compareDeadlines(a.submission_deadline, b.submission_deadline));
   const groups: WeekGroup[] = [];
   for (const t of upcoming) {
     const monday = mondayOf(t.submission_deadline);

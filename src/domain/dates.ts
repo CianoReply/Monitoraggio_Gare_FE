@@ -24,9 +24,17 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((utcDay(to) - utcDay(from)) / DAY_MS);
 }
 
-/** Giorni di calendario da oggi alla scadenza (§7.2). */
-export function daysLeft(deadline: string, today: string): number {
-  return daysBetween(today, deadline);
+/** Giorni di calendario da oggi alla scadenza (§7.2); senza scadenza la gara non scade mai. */
+export function daysLeft(deadline: string | null, today: string): number {
+  return deadline === null ? Number.POSITIVE_INFINITY : daysBetween(today, deadline);
+}
+
+/** Ordine per scadenza crescente; le gare senza scadenza vanno in fondo. */
+export function compareDeadlines(a: string | null, b: string | null): number {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a.localeCompare(b);
 }
 
 /** Aggiunge `n` giorni a una data ISO, mantenendo l'eventuale orario ("T12:00"). */

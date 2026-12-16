@@ -7,7 +7,7 @@ import type { Tender } from '../../api/types';
 import { useDetailNavigation } from '../../app/useDetailNavigation';
 import { useTenderActions } from '../../app/useTenderActions';
 import { useToday } from '../../app/useToday';
-import { formatDate, formatDateTime, formatEuro } from '../../domain/format';
+import { formatDate, formatDeadlineDateTime, formatEuro } from '../../domain/format';
 import { DECISION_META } from '../../domain/history';
 import { deriveReportStatus, documentCountLabel, fieldsByGroup, REPORT_STATUS_META, verifiedCountLabel } from '../../domain/report';
 import { isActiveWatch } from '../../domain/watchlist';
@@ -160,7 +160,7 @@ function PanelDialog({ tender: t, onClose }: { tender: Tender; onClose: () => vo
               </div>
             ) : (
               <div className={styles.tedFacts}>
-                <TedFact label="Scadenza offerte" value={formatDateTime(t.submission_deadline)} source="Fonte: avviso TED" />
+                <TedFact label="Scadenza offerte" value={formatDeadlineDateTime(t.submission_deadline)} source="Fonte: avviso TED" />
                 <TedFact label="Importo stimato" value={formatEuro(t.estimated_value)} source="Fonte: avviso TED" />
                 <TedFact label="Rilevanza" value={`${t.relevance_score}/5`} source="Calcolata su CPV e oggetto" />
               </div>
