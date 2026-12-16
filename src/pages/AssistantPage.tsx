@@ -236,18 +236,16 @@ export function AssistantPage() {
           <p className="sub">Domande sulle gare in linguaggio naturale. Solo lettura: l’assistente non modifica dati né decisioni.</p>
           <AgentStatus health={health} />
         </div>
+        {state.turns.length > 0 && (
+          <button type="button" className={`btn ${styles.newChat}`} onClick={chat.reset}>
+            <IconPlus size={16} />
+            Nuova conversazione
+          </button>
+        )}
       </header>
 
       <div className={styles.layout}>
         <div className={styles.chat}>
-          {state.turns.length > 0 && (
-            <div className={styles.chatBar}>
-              <button type="button" className={`btn ${styles.newChat}`} onClick={chat.reset}>
-                <IconPlus size={16} />
-                Nuova conversazione
-              </button>
-            </div>
-          )}
           <button
             type="button"
             className={`btn btn-ghost ${styles.toggle}`}

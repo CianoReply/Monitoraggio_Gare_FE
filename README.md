@@ -71,7 +71,7 @@ Il tab **Assistente** (`/assistente`) è una chat con l'agente in sola lettura d
 
 Mentre l'agente lavora la risposta mostra la fase in corso con i secondi trascorsi; quando il modello inizia a scrivere compare la bozza, che lascia il posto alla risposta controllata appena il controllo delle fonti la approva. Sotto il titolo una pastiglia indica il modello in uso e se è ancora in preparazione.
 
-La conversazione resta quando si passa a un altro tab e anche ricaricando la pagina (fino alla chiusura della scheda); "Nuova conversazione" la azzera: il pulsante resta visibile sotto l'intestazione mentre si scorre la chat. I numeri di pubblicazione nelle risposte aprono il dettaglio della gara sopra la chat.
+La conversazione resta quando si passa a un altro tab e anche ricaricando la pagina (fino alla chiusura della scheda); "Nuova conversazione" la azzera. I numeri di pubblicazione nelle risposte aprono il dettaglio della gara sopra la chat.
 
 - Sotto la risposta compare la tabella delle gare trovate, costruita dall'agente con i risultati della ricerca (fino a 100 gare); il testo del modello resta breve.
 - Con il simulatore attivo (predefinito) le risposte sono di prova e usano le gare di esempio. `?demo=errore` simula un errore dell'assistente.
