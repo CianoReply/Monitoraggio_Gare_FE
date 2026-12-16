@@ -1,25 +1,42 @@
 // Tab "Tutte" (gare non scadute): filtri rapidi e frase di riepilogo — HANDOFF.md §8.1, DECISIONS D70.
 import type { Tender } from '../api/types';
-import { daysLeft } from './dates';
+import { addDays, daysLeft } from './dates';
+import { MONTHS_SHORT } from './format';
 import { deriveReportStatus } from './report';
 import { isRelevant } from './urgency';
 
-export type TodayFilterId = 'all' | 'relevant' | 'published' | 'deadline' | 'review';
+export type TodayFilterId = 'all' | 'relevant' | 'latest' | 'deadline' | 'review';
 
 export interface TodayFilterDef {
   id: TodayFilterId;
   label: string;
-  test: (t: Tender, today: string) => boolean;
+  test: (t: Tender, ctx: FilterContext) => boolean;
+}
+
+/** `latest`: giorno TED più recente tra le gare in lista. Il backend elabora i bandi del giorno prima, quindi non coincide con oggi. */
+interface FilterContext {
+  today: string;
+  latest: string | null;
+}
+
+function context(tenders: Tender[], today: string): FilterContext {
+  const days = tenders.map((t) => t.publication_date.slice(0, 10));
+  return { today, latest: days.length ? days.reduce((a, b) => (b > a ? b : a)) : null };
+}
+
+/** Giorno TED delle "Ultime pubblicate", per il testo d'aiuto del filtro. */
+export function latestPublicationDay(tenders: Tender[]): string | null {
+  return context(tenders, '').latest;
 }
 
 export const TODAY_FILTERS: TodayFilterDef[] = [
   { id: 'all', label: 'Tutte', test: () => true },
   { id: 'relevant', label: 'Rilevanti', test: (t) => isRelevant(t.relevance_score) },
-  { id: 'published', label: 'Pubblicate oggi', test: (t, today) => t.publication_date.slice(0, 10) === today },
+  { id: 'latest', label: 'Ultime pubblicate', test: (t, { latest }) => t.publication_date.slice(0, 10) === latest },
   {
     id: 'deadline',
     label: 'In scadenza',
-    test: (t, today) => {
+    test: (t, { today }) => {
       const d = daysLeft(t.submission_deadline, today);
       return d >= 0 && d <= 7;
     },
@@ -39,14 +56,24 @@ export function todayFilterLabel(id: TodayFilterId): string {
   return def(id).label;
 }
 
+/** Etichetta del chip "Ultime pubblicate" con il giorno TED: "Pubblicate oggi", "ieri" o "il 15 dic". */
+export function latestFilterLabel(latest: string | null, today: string): string {
+  if (latest === null) return def('latest').label;
+  if (latest === today) return 'Pubblicate oggi';
+  if (latest === addDays(today, -1)) return 'Pubblicate ieri';
+  return `Pubblicate il ${Number(latest.slice(8, 10))} ${MONTHS_SHORT[Number(latest.slice(5, 7)) - 1]}`;
+}
+
 export function filterToday(tenders: Tender[], id: TodayFilterId, today: string): Tender[] {
   const f = def(id);
-  return tenders.filter((t) => f.test(t, today));
+  const ctx = context(tenders, today);
+  return tenders.filter((t) => f.test(t, ctx));
 }
 
 export function todayFilterCounts(tenders: Tender[], today: string): Record<TodayFilterId, number> {
   const out = {} as Record<TodayFilterId, number>;
-  for (const f of TODAY_FILTERS) out[f.id] = tenders.filter((t) => f.test(t, today)).length;
+  const ctx = context(tenders, today);
+  for (const f of TODAY_FILTERS) out[f.id] = tenders.filter((t) => f.test(t, ctx)).length;
   return out;
 }
 

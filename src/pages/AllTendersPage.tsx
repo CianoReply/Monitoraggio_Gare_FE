@@ -14,7 +14,16 @@ import { StateMessage } from '../components/StateMessage/StateMessage';
 import { TenderCard } from '../components/TenderCard/TenderCard';
 import { TenderGrid } from '../components/TenderGrid/TenderGrid';
 import { nextRunTime } from '../domain/monitoring';
-import { digestCounts, filterToday, TODAY_FILTERS, todayFilterCounts, todayFilterLabel, type TodayFilterId } from '../domain/today';
+import {
+  digestCounts,
+  filterToday,
+  latestFilterLabel,
+  latestPublicationDay,
+  TODAY_FILTERS,
+  todayFilterCounts,
+  todayFilterLabel,
+  type TodayFilterId,
+} from '../domain/today';
 import styles from './AllTendersPage.module.css';
 
 /** Tutte le gare non scadute — HANDOFF.md §8.1, DECISIONS D70. */
@@ -32,6 +41,7 @@ export function AllTendersPage() {
   const items = filterToday(tenders, filter, today);
   const counts = todayFilterCounts(tenders, today);
   const digest = digestCounts(tenders, today);
+  const latestLabel = latestFilterLabel(latestPublicationDay(tenders), today);
 
   return (
     <section className="sec">
@@ -80,7 +90,7 @@ export function AllTendersPage() {
         <>
           <DigestSummary total={digest.total} relevant={digest.relevant} expiring={digest.expiring} onFilter={setFilter} />
           <FilterChips
-            items={TODAY_FILTERS.map((f) => ({ id: f.id, label: f.label, count: counts[f.id], pressed: filter === f.id }))}
+            items={TODAY_FILTERS.map((f) => ({ id: f.id, label: f.id === 'latest' ? latestLabel : f.label, count: counts[f.id], pressed: filter === f.id }))}
             onToggle={setFilter}
           />
           {items.length > 0 ? (
@@ -98,7 +108,7 @@ export function AllTendersPage() {
           ) : (
             <StateMessage
               title="Nessuna gara corrisponde a questo filtro"
-              description={`Tra le gare aperte nessuna rientra in “${todayFilterLabel(filter)}”.`}
+              description={`Tra le gare aperte nessuna rientra in “${filter === 'latest' ? latestLabel : todayFilterLabel(filter)}”.`}
               action={{ label: 'Mostra tutte', onClick: () => setFilter('all') }}
             />
           )}

@@ -61,7 +61,7 @@ I contratti (tipi e percorsi) sono quelli del §6 di `HANDOFF.md`, in `src/api/t
 
 ## Tab Tutte
 
-Il primo tab, **Tutte** (`/tutte`), mostra tutte le gare non scadute presenti nel database, escluse quelle scartate dal filtro automatico, dalla più pertinente (`GET /api/tenders?open=true`, T8.1 del backend). Sopra le card la frase "Ci sono N gare aperte, di cui X rilevanti e Y in scadenza entro 7 giorni" e i filtri Tutte, Rilevanti, Pubblicate oggi, In scadenza, Da verificare. I vecchi indirizzi `/oggi` e `/oggi/gara/:id` portano a `/tutte`.
+Il primo tab, **Tutte** (`/tutte`), mostra tutte le gare non scadute presenti nel database, escluse quelle scartate dal filtro automatico, dalla più pertinente (`GET /api/tenders?open=true`, T8.1 del backend). Sopra le card la frase "Ci sono N gare aperte, di cui X rilevanti e Y in scadenza entro 7 giorni" e i filtri Tutte, Rilevanti, Pubblicate oggi/ieri/il giorno X (l'ultimo giorno TED presente in lista: il backend elabora i bandi del giorno prima), In scadenza, Da verificare. I vecchi indirizzi `/oggi` e `/oggi/gara/:id` portano a `/tutte`.
 
 ## Allegati di gara
 
